@@ -3,14 +3,29 @@
 // Đồng hồ giả lập: hôm nay là Thứ Năm 26/11/2026 – ngày điều hành giá (kỳ mới hiệu lực 15:00).
 // Giờ bắt đầu 09:20 và chạy theo thời gian thực kể từ lúc mở app.
 export const SIM_START = new Date('2026-11-26T09:20:00+07:00').getTime();
-const realStart = Date.now();
-let offsetMs = 0;
-
-export function now(): Date {
-  return new Date(SIM_START + (Date.now() - realStart) + offsetMs);
+const CLOCK_KEY = 'vibeerp-clock';
+interface Anchor { real: number; sim: number }
+function loadAnchor(): Anchor {
+  try {
+    const a = JSON.parse(localStorage.getItem(CLOCK_KEY) ?? 'null');
+    if (a && typeof a.real === 'number' && typeof a.sim === 'number') return a;
+  } catch { /* bỏ qua */ }
+  return { real: Date.now(), sim: SIM_START };
 }
+let anchor: Anchor = loadAnchor();
+function saveAnchor() { try { localStorage.setItem(CLOCK_KEY, JSON.stringify(anchor)); } catch { /* bỏ qua */ } }
+saveAnchor();
+
+export function now(): Date { return new Date(anchor.sim + (Date.now() - anchor.real)); }
 export function nowISO(): string { return toISO(now()); }
-export function advanceClock(minutes: number) { offsetMs += minutes * 60_000; }
+/** Tua đồng hồ giả lập (phút) */
+export function advanceClock(minutes: number) { anchor = { real: Date.now(), sim: now().getTime() + minutes * 60_000 }; saveAnchor(); }
+/** Đặt đồng hồ đến một thời điểm cụ thể (chỉ tiến, không lùi) */
+export function setClockTo(iso: string) { const t = new Date(iso).getTime(); if (t > now().getTime()) { anchor = { real: Date.now(), sim: t }; saveAnchor(); } }
+export function resetClock() { anchor = { real: Date.now(), sim: SIM_START }; saveAnchor(); }
+/** Đọc lại đồng hồ khi tab khác thay đổi */
+export function reloadClock() { anchor = loadAnchor(); }
+export const CLOCK_STORAGE_KEY = CLOCK_KEY;
 
 /** ISO kèm múi giờ +07:00 */
 export function toISO(d: Date): string {
@@ -64,6 +79,11 @@ export function isToday(iso: string) { return isSameDay(iso, nowISO()); }
 
 export function minutesBetween(a: string, b: string) { return Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60_000); }
 export function daysBetween(a: string, b: string) { return Math.floor((new Date(b).getTime() - new Date(a).getTime()) / 86400_000); }
+/** Chênh lệch theo ngày lịch (giờ VN) */
+export function calendarDays(a: string, b: string) {
+  const d = (iso: string) => { const p = parts(iso); return Date.UTC(p.y, p.mo - 1, p.d); };
+  return Math.round((d(b) - d(a)) / 86400_000);
+}
 export function addDays(iso: string, d: number) { return toISO(new Date(new Date(iso).getTime() + d * 86400_000)); }
 export function addMinutes(iso: string, m: number) { return toISO(new Date(new Date(iso).getTime() + m * 60_000)); }
 

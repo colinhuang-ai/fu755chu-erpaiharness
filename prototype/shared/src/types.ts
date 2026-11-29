@@ -90,6 +90,8 @@ export interface Customer {
   pricingBasis: 'Xuất kho' | 'Duyệt đơn';
   billingBasis: 'L15' | 'Lít thực tế';
   autoInvoice: boolean;          // hồ sơ đã xác minh → phát hành tự động (Q8)
+  isProspect?: boolean;          // khách tiềm năng: chưa đủ hồ sơ, chưa tạo đơn được
+  autoDunning: boolean;          // Q13: cho phép tắt nhắc nợ tự động theo khách
 }
 
 export interface Contract {
@@ -484,4 +486,5 @@ export interface ErpState {
   journal: JournalEntry[];
   notifications: Notification[];
   seq: Record<string, number>;
+  appliedPeriod: string;          // kỳ giá đã chạy xử lý GIA-R5
 }

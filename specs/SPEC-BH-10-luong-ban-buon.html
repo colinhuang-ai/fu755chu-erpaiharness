@@ -258,6 +258,7 @@ details.toc-mobile{display:none}
         <li>Nhập hàng từ nhà cung cấp, điều chuyển kho, đo bể (BR-BH-41, 44)</li>
         <li>Tạm ứng, quyết toán chi phí chuyến (BR-TC-60 đến 70)</li>
         <li>Bù trừ công nợ (BR-TC-12), khấu trừ lương do hao hụt (BR-NS-43)</li>
+        <li>Kênh Sales thị trường và hoa hồng: <a href="SPEC-BH-50-sales-thi-truong.html">SPEC-BH-50</a>. Đơn của kênh này vẫn đi đúng sáu bước trong tài liệu này</li>
       </ul>
     </td>
   </tr>
@@ -294,6 +295,7 @@ details.toc-mobile{display:none}
   <tr><td>5. Hóa đơn</td><td class="c">I</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">A/R</td><td class="c">I</td><td class="c">I</td></tr>
   <tr><td>6. Thu tiền</td><td class="c">R (nhắc nợ)</td><td class="c">I</td><td class="c">I (quá hạn)</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">A/R</td><td class="c">R (trả)</td></tr>
 </table></div>
+<div class="note"><strong>Đơn qua Sales thị trường</strong> (<a href="SPEC-BH-50-sales-thi-truong.html">SPEC-BH-50</a>): ở bước 1–2, Sales thị trường là R, <strong>quản lý kênh</strong> là A, vì người ngoài công ty không thể chịu trách nhiệm nội bộ. Từ bước 3 trở đi không khác đơn nội bộ.</div>
 <div class="note">Thu tiền có hai người làm nhưng chỉ một người A: <strong>kế toán công nợ</strong> chịu trách nhiệm ghi nhận và khớp đúng tiền. <strong>NV kinh doanh phụ trách khách</strong> chịu chỉ tiêu thu hồi nợ (KPI, BR-NS-40) nhưng không ghi nhận tiền.</div>
 
 <!-- ============================================================ -->
@@ -596,6 +598,7 @@ details.toc-mobile{display:none}
   <tr><td>Khách hàng</td><td class="c">✓</td><td>Phải có hồ sơ đầy đủ (MST, địa chỉ xuất HĐ). Ngay khi chọn khách, hiển thị: hạn mức, dư nợ, hạn mức còn lại, số HĐ quá hạn</td></tr>
   <tr><td>Hợp đồng / Báo giá nguồn</td><td class="c">–</td><td>Kế thừa giá, kỳ hạn, cơ sở chốt giá, cơ sở tính tiền</td></tr>
   <tr><td>NV kinh doanh phụ trách</td><td class="c">✓</td><td>Mặc định NV phụ trách khách</td></tr>
+  <tr><td>Kênh bán; Sales thị trường; người chịu trách nhiệm nội bộ</td><td class="c">Tự động</td><td>Kênh Nội bộ / Sales thị trường. Với kênh Sales thị trường: người hưởng hoa hồng lấy từ đăng ký bảo vệ khách, người chịu trách nhiệm nội bộ là quản lý kênh (SPEC-BH-50 mục 6.1)</td></tr>
   <tr><td>Ngày đặt; ngày giờ giao yêu cầu</td><td class="c">✓</td><td>Khung giờ giao (ví dụ 07:00–11:00); không được trước thời điểm hiện tại</td></tr>
   <tr><td>Hình thức nhận hàng</td><td class="c">✓</td><td>Giao tận nơi / Nhận tại kho</td></tr>
   <tr><td>Địa điểm giao</td><td class="c">✓ nếu giao</td><td>Chọn từ danh sách địa điểm của khách (có GPS); một đơn có thể nhiều địa điểm ở mức dòng</td></tr>
@@ -629,6 +632,14 @@ details.toc-mobile{display:none}
   <li><span class="rule-id">DH-R7</span> Số lượng giao được cộng vào % thực hiện hợp đồng nguyên tắc (BR-BH-12).</li>
   <li><span class="rule-id">DH-R8</span> Tạo đơn trên điện thoại tối đa 3 màn hình: chọn khách (thấy ngay công nợ) → mặt hàng và số lượng → xác nhận (BR-BH-16). Có nút "Lặp lại đơn gần nhất".</li>
   <li><span class="rule-id">DH-R9</span> Đơn trả trước: sau khi duyệt, hệ thống tạo đề nghị thanh toán gửi khách (số tiền, số tài khoản, nội dung chuyển khoản có mã đơn) để tự khớp ở bước 6.</li>
+  <li><span class="rule-id">DH-R10</span> Đơn từ Sales thị trường áp thêm quy tắc của SPEC-BH-50:
+    <ul>
+      <li>Chỉ tạo cho khách đang được bảo vệ (KB-R1).</li>
+      <li>Chiết khấu nhường từ hoa hồng không cần duyệt (KB-R2).</li>
+      <li>Đơn đầu tiên của khách mới phải qua <span class="st amber">Chờ xác minh</span> trước khi kiểm tra hạn mức (KB-R4).</li>
+      <li>Khách mới của kênh mặc định trả trước (KB-R5).</li>
+    </ul>
+  </li>
 </ul>
 
 <h3>6.3 Trạng thái</h3>
@@ -840,7 +851,7 @@ details.toc-mobile{display:none}
   <li><span class="rule-id">TT-R3</span> Tiền thừa sau phân bổ: ghi thành số dư trả trước của khách, dùng cho đơn sau hoặc hoàn lại theo đề nghị.</li>
   <li><span class="rule-id">TT-R4</span> Giao dịch không phải tiền bán hàng (lãi tiền gửi, hoàn tiền nhà cung cấp…): KT công nợ đánh dấu "Không thuộc bán hàng", chuyển KT ngân hàng xử lý.</li>
   <li><span class="rule-id">TT-R5</span> Tiền mặt: thủ quỹ lập phiếu thu, chọn khách và hóa đơn; số tiền vượt mức thanh toán tiền mặt theo quy định thì cảnh báo.</li>
-  <li><span class="rule-id">TT-R6</span> Sau phân bổ: cập nhật thanh toán của hóa đơn và đơn hàng; giải phóng hạn mức và tự kiểm tra lại LXK đang tạm giữ (HM-R5); đơn đủ điều kiện chuyển Hoàn tất.</li>
+  <li><span class="rule-id">TT-R6</span> Sau phân bổ: cập nhật thanh toán của hóa đơn và đơn hàng; giải phóng hạn mức và tự kiểm tra lại LXK đang tạm giữ (HM-R5); đơn đủ điều kiện chuyển Hoàn tất. Hóa đơn của kênh Sales thị trường khi thu đủ thì dòng hoa hồng chuyển Đủ điều kiện ngay (SPEC-BH-50 HH-R5).</li>
   <li><span class="rule-id">TT-R7</span> Hủy phân bổ hoặc sửa phân bổ sai khách: chỉ KT công nợ, bắt buộc lý do. Kỳ đã khóa sổ thì ghi điều chỉnh vào kỳ hiện tại (NK-R4).</li>
   <li><span class="rule-id">TT-R8</span> Nhắc nợ (BR-BH-32): tự gửi khách trước hạn 3 ngày, đúng ngày đến hạn, sau hạn 1, 7, 15 ngày <span class="prop">đề xuất</span>. NV kinh doanh có danh sách hóa đơn sắp đến hạn và quá hạn của khách mình phụ trách trên điện thoại, ghi được kết quả nhắc nợ (hẹn ngày trả).</li>
 </ul>
@@ -934,7 +945,7 @@ details.toc-mobile{display:none}
   <tr><td>Lập phiếu thu tiền mặt</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">–</td></tr>
   <tr><td>Xem công nợ khách</td><td class="c">khách mình</td><td class="c">phòng</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td><td class="c">–</td><td class="c">✓</td></tr>
 </table></div>
-<p style="font-size:13.5px;color:var(--muted)">* TP KD không duyệt đơn do chính mình lập (DUY-R3).</p>
+<p style="font-size:13.5px;color:var(--muted)">* TP KD không duyệt đơn do chính mình lập (DUY-R3). Quyền của Sales thị trường và quản lý kênh xem <a href="SPEC-BH-50-sales-thi-truong.html#du-lieu">SPEC-BH-50 mục 12</a>.</p>
 
 <!-- ============================================================ -->
 <h2 id="man-hinh">15. Danh sách màn hình</h2>

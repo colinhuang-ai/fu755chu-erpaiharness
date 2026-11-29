@@ -1,0 +1,6861 @@
+{
+ "seedVersion": 3,
+ "version": 3,
+ "users": [
+  {
+   "id": "u-an",
+   "name": "Nguyễn Văn An",
+   "role": "NVKD",
+   "title": "NV kinh doanh",
+   "phone": "0903 111 201"
+  },
+  {
+   "id": "u-bich",
+   "name": "Trần Thị Bích",
+   "role": "NVKD",
+   "title": "NV kinh doanh",
+   "phone": "0903 111 202"
+  },
+  {
+   "id": "u-khoa",
+   "name": "Lê Minh Khoa",
+   "role": "TPKD",
+   "title": "Trưởng phòng kinh doanh",
+   "phone": "0903 111 100"
+  },
+  {
+   "id": "u-hung",
+   "name": "Phạm Quốc Hùng",
+   "role": "GD",
+   "title": "Giám đốc",
+   "phone": "0903 111 001"
+  },
+  {
+   "id": "u-tam",
+   "name": "Võ Thanh Tâm",
+   "role": "DIEUDO",
+   "title": "Điều độ",
+   "phone": "0903 111 300"
+  },
+  {
+   "id": "u-luc",
+   "name": "Đỗ Văn Lực",
+   "role": "THUKHO",
+   "title": "Thủ kho Nhà Bè",
+   "warehouseId": "w1",
+   "phone": "0903 111 401"
+  },
+  {
+   "id": "u-son",
+   "name": "Mai Hoàng Sơn",
+   "role": "THUKHO",
+   "title": "Thủ kho Long Bình",
+   "warehouseId": "w2",
+   "phone": "0903 111 402"
+  },
+  {
+   "id": "u-ha",
+   "name": "Hoàng Thu Hà",
+   "role": "KTBH",
+   "title": "KT bán hàng",
+   "phone": "0903 111 501"
+  },
+  {
+   "id": "u-lan",
+   "name": "Ngô Thị Lan",
+   "role": "KTCN",
+   "title": "KT công nợ",
+   "phone": "0903 111 502"
+  },
+  {
+   "id": "u-nga",
+   "name": "Lý Thanh Nga",
+   "role": "THUQUY",
+   "title": "Thủ quỹ",
+   "phone": "0903 111 503"
+  },
+  {
+   "id": "u-mai",
+   "name": "Bùi Thanh Mai",
+   "role": "KTT",
+   "title": "Kế toán trưởng",
+   "phone": "0903 111 500"
+  },
+  {
+   "id": "u-tx127",
+   "name": "Nguyễn Văn Hải",
+   "role": "TAIXE",
+   "title": "Tài xế",
+   "phone": "0912 340 127"
+  },
+  {
+   "id": "u-tx131",
+   "name": "Lê Văn Thành",
+   "role": "TAIXE",
+   "title": "Tài xế",
+   "phone": "0912 340 131"
+  },
+  {
+   "id": "u-tx145",
+   "name": "Trần Quốc Bảo",
+   "role": "TAIXE",
+   "title": "Tài xế",
+   "phone": "0912 340 145"
+  },
+  {
+   "id": "u-tx152",
+   "name": "Phạm Minh Tuấn",
+   "role": "TAIXE",
+   "title": "Tài xế",
+   "phone": "0912 340 152"
+  },
+  {
+   "id": "u-tx160",
+   "name": "Đặng Hữu Phước",
+   "role": "TAIXE",
+   "title": "Tài xế",
+   "phone": "0912 340 160"
+  },
+  {
+   "id": "u-tx163",
+   "name": "Huỳnh Tấn Lợi",
+   "role": "TAIXE",
+   "title": "Tài xế",
+   "phone": "0912 340 163"
+  }
+ ],
+ "products": [
+  {
+   "id": "p-ron95",
+   "code": "RON95-III",
+   "name": "Xăng RON 95-III",
+   "short": "RON 95",
+   "unit": "lít",
+   "group": "gasoline",
+   "vatRate": 0.1,
+   "bvmtPerLiter": 2000,
+   "density15": 742,
+   "lossNormPct": 0.3,
+   "color": "#e03131"
+  },
+  {
+   "id": "p-e5",
+   "code": "E5RON92-II",
+   "name": "Xăng E5 RON 92-II",
+   "short": "E5 92",
+   "unit": "lít",
+   "group": "gasoline",
+   "vatRate": 0.1,
+   "bvmtPerLiter": 1900,
+   "density15": 745,
+   "lossNormPct": 0.3,
+   "color": "#2f9e44"
+  },
+  {
+   "id": "p-do",
+   "code": "DO-0,05S-II",
+   "name": "Dầu DO 0,05S-II",
+   "short": "DO 0,05S",
+   "unit": "lít",
+   "group": "diesel",
+   "vatRate": 0.1,
+   "bvmtPerLiter": 1000,
+   "density15": 845,
+   "lossNormPct": 0.3,
+   "color": "#f08c00"
+  }
+ ],
+ "warehouses": [
+  {
+   "id": "w1",
+   "code": "KHO1",
+   "name": "Kho cảng Nhà Bè",
+   "region": "V1",
+   "address": "Đường Huỳnh Tấn Phát, Nhà Bè, TP.HCM",
+   "x": 520,
+   "y": 520,
+   "tanks": [
+    {
+     "id": "t01",
+     "code": "B01",
+     "productId": "p-ron95"
+    },
+    {
+     "id": "t02",
+     "code": "B02",
+     "productId": "p-ron95"
+    },
+    {
+     "id": "t03",
+     "code": "B03",
+     "productId": "p-e5"
+    },
+    {
+     "id": "t04",
+     "code": "B04",
+     "productId": "p-do"
+    },
+    {
+     "id": "t05",
+     "code": "B05",
+     "productId": "p-do"
+    }
+   ],
+   "stockL15": {
+    "p-ron95": 185000,
+    "p-e5": 96000,
+    "p-do": 30000
+   },
+   "avgCost": {
+    "p-ron95": 18420,
+    "p-e5": 17650,
+    "p-do": 16980
+   }
+  },
+  {
+   "id": "w2",
+   "code": "KHO2",
+   "name": "Kho Long Bình",
+   "region": "V2",
+   "address": "KCN Long Bình, Biên Hòa, Đồng Nai",
+   "x": 860,
+   "y": 170,
+   "tanks": [
+    {
+     "id": "t11",
+     "code": "B11",
+     "productId": "p-ron95"
+    },
+    {
+     "id": "t12",
+     "code": "B12",
+     "productId": "p-e5"
+    },
+    {
+     "id": "t13",
+     "code": "B13",
+     "productId": "p-do"
+    },
+    {
+     "id": "t14",
+     "code": "B14",
+     "productId": "p-do"
+    }
+   ],
+   "stockL15": {
+    "p-ron95": 120000,
+    "p-e5": 80000,
+    "p-do": 140000
+   },
+   "avgCost": {
+    "p-ron95": 18510,
+    "p-e5": 17700,
+    "p-do": 17020
+   }
+  }
+ ],
+ "pricePeriods": [
+  {
+   "id": "pp-2610-04",
+   "code": "KG-2610-04",
+   "effectiveFrom": "2026-10-15T15:00:00+07:00",
+   "base": {
+    "p-ron95": {
+     "V1": 20640,
+     "V2": 21060
+    },
+    "p-e5": {
+     "V1": 19870,
+     "V2": 20290
+    },
+    "p-do": {
+     "V1": 19520,
+     "V2": 19940
+    }
+   }
+  },
+  {
+   "id": "pp-2611-02",
+   "code": "KG-2611-02",
+   "effectiveFrom": "2026-11-12T15:00:00+07:00",
+   "base": {
+    "p-ron95": {
+     "V1": 20890,
+     "V2": 21310
+    },
+    "p-e5": {
+     "V1": 20050,
+     "V2": 20470
+    },
+    "p-do": {
+     "V1": 19410,
+     "V2": 19830
+    }
+   }
+  },
+  {
+   "id": "pp-2611-03",
+   "code": "KG-2611-03",
+   "effectiveFrom": "2026-11-19T15:00:00+07:00",
+   "base": {
+    "p-ron95": {
+     "V1": 21050,
+     "V2": 21470
+    },
+    "p-e5": {
+     "V1": 20180,
+     "V2": 20600
+    },
+    "p-do": {
+     "V1": 19240,
+     "V2": 19660
+    }
+   }
+  },
+  {
+   "id": "pp-2611-04",
+   "code": "KG-2611-04",
+   "effectiveFrom": "2026-11-26T15:00:00+07:00",
+   "base": {
+    "p-ron95": {
+     "V1": 21360,
+     "V2": 21780
+    },
+    "p-e5": {
+     "V1": 20460,
+     "V2": 20880
+    },
+    "p-do": {
+     "V1": 19090,
+     "V2": 19510
+    }
+   }
+  }
+ ],
+ "customers": [
+  {
+   "prepaidBalance": 0,
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "autoDunning": true,
+   "id": "c1",
+   "code": "KH0012",
+   "name": "Công ty TNHH Xăng dầu Minh Phát",
+   "short": "Minh Phát",
+   "type": "Đại lý",
+   "taxCode": "0313456789",
+   "billingAddress": "128 Quốc lộ 50, Bình Chánh, TP.HCM",
+   "salesRepId": "u-an",
+   "creditLimit": 2000000000,
+   "paymentTermDays": 15,
+   "prepaid": false,
+   "contractId": "hd-014",
+   "discountPolicy": {
+    "source": "Hợp đồng nguyên tắc HDNT-2026-014",
+    "perLiter": {
+     "p-ron95": 120,
+     "p-e5": 120,
+     "p-do": 100
+    }
+   },
+   "bankAccounts": [
+    "0071000123456"
+   ],
+   "autoInvoice": false,
+   "locations": [
+    {
+     "id": "c1-l1",
+     "name": "Kho đại lý Minh Phát",
+     "address": "128 Quốc lộ 50, Bình Chánh",
+     "region": "V1",
+     "receiver": "Trần Văn Lộc",
+     "phone": "0903 412 588",
+     "x": 300,
+     "y": 450,
+     "tankNote": "Bồn ngầm 3 x 25 m³"
+    }
+   ]
+  },
+  {
+   "prepaidBalance": 0,
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "autoDunning": true,
+   "id": "c2",
+   "code": "KH0027",
+   "name": "Cửa hàng xăng dầu Phú Lợi",
+   "short": "Phú Lợi",
+   "type": "Cửa hàng",
+   "taxCode": "0314567890",
+   "billingAddress": "45 Xa lộ Hà Nội, TP. Thủ Đức, TP.HCM",
+   "salesRepId": "u-bich",
+   "creditLimit": 800000000,
+   "paymentTermDays": 15,
+   "prepaid": false,
+   "discountPolicy": {
+    "source": "Chính sách nhóm Cửa hàng – Vùng 1",
+    "perLiter": {
+     "p-ron95": 80,
+     "p-e5": 80,
+     "p-do": 60
+    }
+   },
+   "bankAccounts": [
+    "0181003456789"
+   ],
+   "autoInvoice": true,
+   "locations": [
+    {
+     "id": "c2-l1",
+     "name": "CHXD Phú Lợi",
+     "address": "45 Xa lộ Hà Nội, Thủ Đức",
+     "region": "V1",
+     "receiver": "Võ Thị Hạnh",
+     "phone": "0918 225 774",
+     "x": 640,
+     "y": 250,
+     "tankNote": "Bồn chỉ nhận tối đa 8.000 L/lần"
+    }
+   ]
+  },
+  {
+   "prepaidBalance": 0,
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "autoDunning": true,
+   "id": "c3",
+   "code": "KH0031",
+   "name": "Công ty CP Xây dựng Hòa Bình Đông",
+   "short": "Hòa Bình Đông",
+   "type": "Công nghiệp",
+   "taxCode": "0301234567",
+   "billingAddress": "210 Nguyễn Văn Linh, Quận 7, TP.HCM",
+   "salesRepId": "u-an",
+   "creditLimit": 3000000000,
+   "paymentTermDays": 30,
+   "prepaid": false,
+   "discountPolicy": {
+    "source": "Chính sách riêng của khách",
+    "perLiter": {
+     "p-ron95": 100,
+     "p-e5": 100,
+     "p-do": 150
+    }
+   },
+   "bankAccounts": [
+    "19034567890123"
+   ],
+   "autoInvoice": true,
+   "locations": [
+    {
+     "id": "c3-l1",
+     "name": "Công trường KĐT Phước Kiển",
+     "address": "Lê Văn Lương, Phước Kiển, Nhà Bè",
+     "region": "V1",
+     "receiver": "Lâm Quang Vinh",
+     "phone": "0937 880 312",
+     "x": 455,
+     "y": 470,
+     "tankNote": "Bồn trên công trường 10 m³"
+    },
+    {
+     "id": "c3-l2",
+     "name": "Trạm trộn bê tông Bình Chánh",
+     "address": "Đường số 7, KCN Lê Minh Xuân",
+     "region": "V1",
+     "receiver": "Đinh Công Hậu",
+     "phone": "0937 880 455",
+     "x": 170,
+     "y": 500
+    }
+   ]
+  },
+  {
+   "prepaidBalance": 0,
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "Lít thực tế",
+   "autoDunning": true,
+   "id": "c4",
+   "code": "KH0044",
+   "name": "Công ty TNHH Vận tải Sao Nam",
+   "short": "Sao Nam",
+   "type": "Vận tải",
+   "taxCode": "0316789012",
+   "billingAddress": "88 Quốc lộ 1A, Quận 12, TP.HCM",
+   "salesRepId": "u-bich",
+   "creditLimit": 0,
+   "paymentTermDays": 0,
+   "prepaid": true,
+   "discountPolicy": {
+    "source": "Bậc sản lượng tháng (> 50.000 L)",
+    "perLiter": {
+     "p-ron95": 90,
+     "p-e5": 90,
+     "p-do": 90
+    }
+   },
+   "bankAccounts": [
+    "0421000987654"
+   ],
+   "autoInvoice": true,
+   "locations": [
+    {
+     "id": "c4-l1",
+     "name": "Bãi xe Sao Nam",
+     "address": "88 Quốc lộ 1A, Quận 12",
+     "region": "V1",
+     "receiver": "Châu Minh Nhật",
+     "phone": "0909 551 220",
+     "x": 330,
+     "y": 140
+    }
+   ]
+  },
+  {
+   "prepaidBalance": 0,
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "autoDunning": false,
+   "id": "c5",
+   "code": "KH0052",
+   "name": "HTX Vận tải Thống Nhất",
+   "short": "HTX Thống Nhất",
+   "type": "Vận tải",
+   "taxCode": "0305678901",
+   "billingAddress": "12 Kinh Dương Vương, Bình Tân, TP.HCM",
+   "salesRepId": "u-bich",
+   "creditLimit": 500000000,
+   "paymentTermDays": 15,
+   "prepaid": false,
+   "salesLock": {
+    "by": "u-mai",
+    "at": "2026-11-24T16:10:00+07:00",
+    "reason": "Nợ quá hạn 45 ngày, đang đối chiếu công nợ"
+   },
+   "discountPolicy": {
+    "source": "Chính sách nhóm Vận tải",
+    "perLiter": {
+     "p-ron95": 60,
+     "p-e5": 60,
+     "p-do": 80
+    }
+   },
+   "bankAccounts": [],
+   "autoInvoice": true,
+   "locations": [
+    {
+     "id": "c5-l1",
+     "name": "Bến xe HTX Thống Nhất",
+     "address": "12 Kinh Dương Vương, Bình Tân",
+     "region": "V1",
+     "receiver": "Phan Văn Quý",
+     "phone": "0908 773 610",
+     "x": 190,
+     "y": 330
+    }
+   ]
+  },
+  {
+   "prepaidBalance": 0,
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "autoDunning": true,
+   "id": "c6",
+   "code": "KH0063",
+   "name": "Công ty TNHH Thép Việt Long",
+   "short": "Thép Việt Long",
+   "type": "Công nghiệp",
+   "taxCode": "0312345678",
+   "billingAddress": "Lô C5, KCN Hiệp Phước, Nhà Bè, TP.HCM",
+   "salesRepId": "u-an",
+   "creditLimit": 5000000000,
+   "paymentTermDays": 30,
+   "prepaid": false,
+   "contractId": "hd-021",
+   "discountPolicy": {
+    "source": "Hợp đồng nguyên tắc HDNT-2026-021",
+    "perLiter": {
+     "p-ron95": 150,
+     "p-e5": 150,
+     "p-do": 200
+    }
+   },
+   "bankAccounts": [
+    "0531002468024"
+   ],
+   "autoInvoice": true,
+   "locations": [
+    {
+     "id": "c6-l1",
+     "name": "Nhà máy thép – KCN Hiệp Phước",
+     "address": "Lô C5, KCN Hiệp Phước, Nhà Bè",
+     "region": "V1",
+     "receiver": "Nguyễn Hữu Tài",
+     "phone": "0913 640 118",
+     "x": 585,
+     "y": 610,
+     "tankNote": "Cổng số 2, xe bồn vào sau 10:00"
+    },
+    {
+     "id": "c6-l2",
+     "name": "Kho phôi Việt Long – Biên Hòa",
+     "address": "KCN Biên Hòa 2, Đồng Nai",
+     "region": "V2",
+     "receiver": "Lương Văn Đức",
+     "phone": "0913 640 226",
+     "x": 820,
+     "y": 230
+    }
+   ]
+  },
+  {
+   "prepaidBalance": 0,
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "autoDunning": true,
+   "id": "c7",
+   "code": "TN0008",
+   "name": "Công ty TNHH Logistics Đại Tín",
+   "short": "Đại Tín (tiềm năng)",
+   "type": "Vận tải",
+   "taxCode": "0317890123",
+   "billingAddress": "",
+   "salesRepId": "u-an",
+   "creditLimit": 0,
+   "paymentTermDays": 0,
+   "prepaid": true,
+   "isProspect": true,
+   "discountPolicy": {
+    "source": "Chính sách nhóm Vận tải",
+    "perLiter": {
+     "p-ron95": 60,
+     "p-e5": 60,
+     "p-do": 80
+    }
+   },
+   "bankAccounts": [],
+   "autoInvoice": false,
+   "locations": [
+    {
+     "id": "c7-l1",
+     "name": "Bãi xe Đại Tín – Thủ Đức",
+     "address": "Xa lộ Hà Nội, Thủ Đức",
+     "region": "V1",
+     "receiver": "Trịnh Hoài Nam",
+     "phone": "0938 004 512",
+     "x": 700,
+     "y": 300
+    }
+   ]
+  }
+ ],
+ "contracts": [
+  {
+   "id": "hd-014",
+   "code": "HDNT-2026-014",
+   "customerId": "c1",
+   "from": "2025-12-31T00:00:00+07:00",
+   "to": "2026-12-31T00:00:00+07:00",
+   "committedLiters": 600000,
+   "deliveredLiters": 412300,
+   "formula": "Giá cơ sở kỳ điều hành − 120 đ/lít (xăng), − 100 đ/lít (DO); trả chậm 15 ngày"
+  },
+  {
+   "id": "hd-021",
+   "code": "HDNT-2026-021",
+   "customerId": "c6",
+   "from": "2026-06-29T00:00:00+07:00",
+   "to": "2027-06-29T00:00:00+07:00",
+   "committedLiters": 1200000,
+   "deliveredLiters": 655000,
+   "formula": "Giá cơ sở kỳ điều hành − 200 đ/lít (DO); trả chậm 30 ngày"
+  }
+ ],
+ "vehicles": [
+  {
+   "id": "v1",
+   "plate": "51C-123.45",
+   "model": "Hino FL 24 m³",
+   "compartments": [
+    {
+     "no": 1,
+     "capacity": 7000
+    },
+    {
+     "no": 2,
+     "capacity": 6000
+    },
+    {
+     "no": 3,
+     "capacity": 6000
+    },
+    {
+     "no": 4,
+     "capacity": 5000
+    }
+   ],
+   "docs": [
+    {
+     "name": "Đăng kiểm",
+     "expires": "2027-03-26T00:00:00+07:00"
+    },
+    {
+     "name": "Kiểm định bồn",
+     "expires": "2027-06-14T00:00:00+07:00"
+    },
+    {
+     "name": "GP vận chuyển hàng nguy hiểm",
+     "expires": "2027-08-13T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "plate": "51C-678.90",
+   "model": "Isuzu FVM 18 m³",
+   "compartments": [
+    {
+     "no": 1,
+     "capacity": 7000
+    },
+    {
+     "no": 2,
+     "capacity": 7000
+    },
+    {
+     "no": 3,
+     "capacity": 4000
+    }
+   ],
+   "docs": [
+    {
+     "name": "Đăng kiểm",
+     "expires": "2027-02-14T00:00:00+07:00"
+    },
+    {
+     "name": "Kiểm định bồn",
+     "expires": "2027-04-25T00:00:00+07:00"
+    },
+    {
+     "name": "GP vận chuyển hàng nguy hiểm",
+     "expires": "2027-09-22T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "plate": "60C-246.80",
+   "model": "Hino FG 16 m³",
+   "compartments": [
+    {
+     "no": 1,
+     "capacity": 6000
+    },
+    {
+     "no": 2,
+     "capacity": 5000
+    },
+    {
+     "no": 3,
+     "capacity": 5000
+    }
+   ],
+   "docs": [
+    {
+     "name": "Đăng kiểm",
+     "expires": "2027-01-25T00:00:00+07:00"
+    },
+    {
+     "name": "Kiểm định bồn",
+     "expires": "2027-03-01T00:00:00+07:00"
+    },
+    {
+     "name": "GP vận chuyển hàng nguy hiểm",
+     "expires": "2027-05-25T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "plate": "51C-555.66",
+   "model": "Isuzu FVR 12 m³",
+   "compartments": [
+    {
+     "no": 1,
+     "capacity": 6000
+    },
+    {
+     "no": 2,
+     "capacity": 6000
+    }
+   ],
+   "docs": [
+    {
+     "name": "Đăng kiểm",
+     "expires": "2027-01-05T00:00:00+07:00"
+    },
+    {
+     "name": "Kiểm định bồn",
+     "expires": "2027-02-04T00:00:00+07:00"
+    },
+    {
+     "name": "GP vận chuyển hàng nguy hiểm",
+     "expires": "2027-02-24T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "plate": "51D-111.22",
+   "model": "Hyundai HD320 20 m³",
+   "compartments": [
+    {
+     "no": 1,
+     "capacity": 7000
+    },
+    {
+     "no": 2,
+     "capacity": 7000
+    },
+    {
+     "no": 3,
+     "capacity": 6000
+    }
+   ],
+   "docs": [
+    {
+     "name": "Đăng kiểm",
+     "expires": "2026-12-26T00:00:00+07:00"
+    },
+    {
+     "name": "Kiểm định bồn",
+     "expires": "2026-11-23T00:00:00+07:00"
+    },
+    {
+     "name": "GP vận chuyển hàng nguy hiểm",
+     "expires": "2027-03-06T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "plate": "60C-889.01",
+   "model": "Hino FM 22 m³",
+   "compartments": [
+    {
+     "no": 1,
+     "capacity": 7000
+    },
+    {
+     "no": 2,
+     "capacity": 7000
+    },
+    {
+     "no": 3,
+     "capacity": 4000
+    },
+    {
+     "no": 4,
+     "capacity": 4000
+    }
+   ],
+   "docs": [
+    {
+     "name": "Đăng kiểm",
+     "expires": "2026-12-06T00:00:00+07:00"
+    },
+    {
+     "name": "Kiểm định bồn",
+     "expires": "2027-06-24T00:00:00+07:00"
+    },
+    {
+     "name": "GP vận chuyển hàng nguy hiểm",
+     "expires": "2027-07-24T00:00:00+07:00"
+    }
+   ]
+  }
+ ],
+ "drivers": [
+  {
+   "id": "d127",
+   "userId": "u-tx127",
+   "code": "TX-0127",
+   "name": "Nguyễn Văn Hải",
+   "phone": "0912 340 127",
+   "onShift": true,
+   "certs": [
+    {
+     "name": "GPLX hạng FC",
+     "expires": "2029-11-30T00:00:00+07:00"
+    },
+    {
+     "name": "CC vận chuyển hàng nguy hiểm",
+     "expires": "2026-12-16T00:00:00+07:00"
+    },
+    {
+     "name": "CC PCCC",
+     "expires": "2027-12-31T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "d131",
+   "userId": "u-tx131",
+   "code": "TX-0131",
+   "name": "Lê Văn Thành",
+   "phone": "0912 340 131",
+   "onShift": true,
+   "certs": [
+    {
+     "name": "GPLX hạng FC",
+     "expires": "2029-05-14T00:00:00+07:00"
+    },
+    {
+     "name": "CC vận chuyển hàng nguy hiểm",
+     "expires": "2027-09-22T00:00:00+07:00"
+    },
+    {
+     "name": "CC PCCC",
+     "expires": "2027-08-03T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "d145",
+   "userId": "u-tx145",
+   "code": "TX-0145",
+   "name": "Trần Quốc Bảo",
+   "phone": "0912 340 145",
+   "onShift": true,
+   "certs": [
+    {
+     "name": "GPLX hạng FC",
+     "expires": "2028-10-26T00:00:00+07:00"
+    },
+    {
+     "name": "CC vận chuyển hàng nguy hiểm",
+     "expires": "2026-11-25T00:00:00+07:00"
+    },
+    {
+     "name": "CC PCCC",
+     "expires": "2027-05-25T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "d152",
+   "userId": "u-tx152",
+   "code": "TX-0152",
+   "name": "Phạm Minh Tuấn",
+   "phone": "0912 340 152",
+   "onShift": true,
+   "certs": [
+    {
+     "name": "GPLX hạng FC",
+     "expires": "2030-06-18T00:00:00+07:00"
+    },
+    {
+     "name": "CC vận chuyển hàng nguy hiểm",
+     "expires": "2028-01-10T00:00:00+07:00"
+    },
+    {
+     "name": "CC PCCC",
+     "expires": "2027-10-22T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "d160",
+   "userId": "u-tx160",
+   "code": "TX-0160",
+   "name": "Đặng Hữu Phước",
+   "phone": "0912 340 160",
+   "onShift": false,
+   "certs": [
+    {
+     "name": "GPLX hạng FC",
+     "expires": "2029-02-03T00:00:00+07:00"
+    },
+    {
+     "name": "CC vận chuyển hàng nguy hiểm",
+     "expires": "2027-08-13T00:00:00+07:00"
+    },
+    {
+     "name": "CC PCCC",
+     "expires": "2027-06-24T00:00:00+07:00"
+    }
+   ]
+  },
+  {
+   "id": "d163",
+   "userId": "u-tx163",
+   "code": "TX-0163",
+   "name": "Huỳnh Tấn Lợi",
+   "phone": "0912 340 163",
+   "onShift": true,
+   "certs": [
+    {
+     "name": "GPLX hạng FC",
+     "expires": "2029-08-22T00:00:00+07:00"
+    },
+    {
+     "name": "CC vận chuyển hàng nguy hiểm",
+     "expires": "2027-12-11T00:00:00+07:00"
+    },
+    {
+     "name": "CC PCCC",
+     "expires": "2027-09-22T00:00:00+07:00"
+    }
+   ]
+  }
+ ],
+ "quotes": [
+  {
+   "id": "q-10",
+   "no": "BG-2611-00010",
+   "customerId": "c2",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-11-21T10:00:00+07:00",
+   "validUntil": "2026-11-23T23:59:00+07:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c2-l1",
+   "warehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "lines": [
+    {
+     "id": "q-10-1",
+     "productId": "p-ron95",
+     "qty": 12000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 21050,
+     "discount": 80,
+     "price": 20970
+    }
+   ],
+   "status": "Khách từ chối",
+   "sentVia": "Zalo",
+   "sentAt": "2026-11-21T10:20:00+07:00",
+   "rejectReason": "Giá cao",
+   "orderIds": [],
+   "history": [
+    {
+     "at": "2026-11-21T10:00:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-21T10:05:00+07:00",
+     "by": "u-bich",
+     "to": "Đã duyệt",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-21T10:20:00+07:00",
+     "by": "u-bich",
+     "to": "Đã gửi",
+     "from": "Đã duyệt",
+     "note": "Gửi qua Zalo"
+    },
+    {
+     "at": "2026-11-22T15:00:00+07:00",
+     "by": "u-bich",
+     "to": "Khách từ chối",
+     "from": "Đã gửi",
+     "note": "Giá cao"
+    }
+   ]
+  },
+  {
+   "id": "q-11",
+   "no": "BG-2611-00011",
+   "customerId": "c3",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-25T09:00:00+07:00",
+   "validUntil": "2026-11-26T15:00:00+07:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c3-l1",
+   "warehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "lines": [
+    {
+     "id": "q-11-1",
+     "productId": "p-do",
+     "qty": 20000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 150,
+     "price": 19090
+    }
+   ],
+   "status": "Đã chốt",
+   "sentVia": "Email",
+   "sentAt": "2026-11-25T09:20:00+07:00",
+   "orderIds": [
+    "o-117"
+   ],
+   "history": [
+    {
+     "at": "2026-11-25T09:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-25T09:02:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-25T09:20:00+07:00",
+     "by": "u-an",
+     "to": "Đã gửi",
+     "from": "Đã duyệt",
+     "note": "Gửi qua email"
+    },
+    {
+     "at": "2026-11-25T11:15:00+07:00",
+     "by": "u-an",
+     "to": "Đã chốt",
+     "from": "Đã gửi",
+     "note": "Tạo đơn DH-2611-00117"
+    }
+   ]
+  },
+  {
+   "id": "q-12",
+   "no": "BG-2611-00012",
+   "customerId": "c7",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-26T08:15:00+07:00",
+   "validUntil": "2026-11-26T15:00:00+07:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c7-l1",
+   "warehouseId": "w1",
+   "paymentTerm": "Trả trước",
+   "lines": [
+    {
+     "id": "q-12-1",
+     "productId": "p-do",
+     "qty": 15000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 80,
+     "price": 19160
+    },
+    {
+     "id": "q-12-2",
+     "productId": "p-ron95",
+     "qty": 5000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 21050,
+     "discount": 60,
+     "price": 20990
+    }
+   ],
+   "status": "Đã gửi",
+   "sentVia": "Zalo",
+   "sentAt": "2026-11-26T08:30:00+07:00",
+   "orderIds": [],
+   "note": "Giá tạm tính theo kỳ KG-2611-03; giá chính thức theo kỳ hiệu lực tại thời điểm xuất kho.",
+   "history": [
+    {
+     "at": "2026-11-26T08:15:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-26T08:20:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-26T08:30:00+07:00",
+     "by": "u-an",
+     "to": "Đã gửi",
+     "from": "Đã duyệt",
+     "note": "Gửi qua Zalo"
+    }
+   ]
+  },
+  {
+   "id": "q-13",
+   "no": "BG-2611-00013",
+   "customerId": "c2",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-11-26T08:05:00+07:00",
+   "validUntil": "2026-11-26T15:00:00+07:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c2-l1",
+   "warehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "lines": [
+    {
+     "id": "q-13-1",
+     "productId": "p-e5",
+     "qty": 16000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 20180,
+     "discount": 350,
+     "price": 19830
+    }
+   ],
+   "status": "Chờ duyệt",
+   "orderIds": [],
+   "note": "Khách so sánh giá với đầu mối khác, đề nghị CK 350 đ/lít cho lô 16.000 L",
+   "history": [
+    {
+     "at": "2026-11-26T08:05:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-26T08:12:00+07:00",
+     "by": "u-bich",
+     "to": "Chờ duyệt",
+     "from": "Nháp",
+     "note": "CK 350 đ/lít vượt mức TP KD"
+    }
+   ]
+  },
+  {
+   "id": "q-14",
+   "no": "BG-2611-00014",
+   "customerId": "c6",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-26T09:10:00+07:00",
+   "validUntil": "2026-11-26T15:00:00+07:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c6-l2",
+   "warehouseId": "w2",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "lines": [
+    {
+     "id": "q-14-1",
+     "productId": "p-e5",
+     "qty": 8000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 20600,
+     "discount": 150,
+     "price": 20450
+    }
+   ],
+   "status": "Nháp",
+   "orderIds": [],
+   "history": [
+    {
+     "at": "2026-11-26T09:10:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    }
+   ]
+  }
+ ],
+ "orders": [
+  {
+   "id": "o-123",
+   "no": "DH-2611-00123",
+   "customerId": "c3",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-26T09:12:00+07:00",
+   "deliveryDate": "2026-11-28T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c3-l2",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-123-1",
+     "productId": "p-do",
+     "qty": 8000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 150,
+     "price": 19090
+    }
+   ],
+   "status": "Nháp",
+   "history": [
+    {
+     "at": "2026-11-26T09:12:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    }
+   ]
+  },
+  {
+   "id": "o-122",
+   "no": "DH-2611-00122",
+   "customerId": "c4",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-11-26T07:30:00+07:00",
+   "deliveryDate": "2026-11-26T11:00:00+07:00",
+   "deliveryWindow": "11:00–12:00",
+   "receiveMode": "Nhận tại kho",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả trước",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "Lít thực tế",
+   "lines": [
+    {
+     "id": "o-122-1",
+     "productId": "p-ron95",
+     "qty": 9000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 21050,
+     "discount": 90,
+     "price": 20960
+    }
+   ],
+   "status": "Đang thực hiện",
+   "history": [
+    {
+     "at": "2026-11-26T07:30:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-26T07:31:00+07:00",
+     "by": "u-bich",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Khách trả trước – không xét hạn mức. Đã gửi đề nghị thanh toán"
+    },
+    {
+     "at": "2026-11-26T08:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    }
+   ]
+  },
+  {
+   "id": "o-121",
+   "no": "DH-2611-00121",
+   "customerId": "c6",
+   "contractId": "hd-021",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-26T08:10:00+07:00",
+   "deliveryDate": "2026-11-27T07:00:00+07:00",
+   "deliveryWindow": "07:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c6-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-121-1",
+     "productId": "p-do",
+     "qty": 30000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 200,
+     "price": 19040
+    }
+   ],
+   "status": "Đã duyệt",
+   "noteForDispatch": "Có thể giao 2 chuyến trong buổi sáng",
+   "history": [
+    {
+     "at": "2026-11-26T08:10:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-26T08:12:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    }
+   ]
+  },
+  {
+   "id": "o-120",
+   "no": "DH-2611-00120",
+   "customerId": "c1",
+   "contractId": "hd-014",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-26T08:58:00+07:00",
+   "deliveryDate": "2026-11-27T13:00:00+07:00",
+   "deliveryWindow": "13:00–16:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c1-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-120-1",
+     "productId": "p-ron95",
+     "qty": 20000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 21050,
+     "discount": 120,
+     "price": 20930
+    },
+    {
+     "id": "o-120-2",
+     "productId": "p-do",
+     "qty": 19000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 100,
+     "price": 19140
+    }
+   ],
+   "status": "Chờ duyệt",
+   "approvalId": "ap-120",
+   "history": [
+    {
+     "at": "2026-11-26T08:58:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-26T09:02:00+07:00",
+     "by": "u-an",
+     "to": "Chờ duyệt",
+     "from": "Nháp",
+     "note": "Vượt hạn mức công nợ"
+    }
+   ]
+  },
+  {
+   "id": "o-119",
+   "no": "DH-2611-00119",
+   "customerId": "c2",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-11-26T08:46:00+07:00",
+   "deliveryDate": "2026-11-27T08:00:00+07:00",
+   "deliveryWindow": "08:00–10:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c2-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-119-1",
+     "productId": "p-e5",
+     "qty": 10000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 20180,
+     "discount": 80,
+     "price": 20100
+    },
+    {
+     "id": "o-119-2",
+     "productId": "p-ron95",
+     "qty": 6500,
+     "periodCode": "KG-2611-03",
+     "basePrice": 21050,
+     "discount": 80,
+     "price": 20970
+    }
+   ],
+   "status": "Chờ duyệt",
+   "approvalId": "ap-119",
+   "noteForDispatch": "Bồn chỉ nhận tối đa 8.000 L/lần – tách 2 lần xả",
+   "history": [
+    {
+     "at": "2026-11-26T08:46:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-26T08:50:00+07:00",
+     "by": "u-bich",
+     "to": "Chờ duyệt",
+     "from": "Nháp",
+     "note": "Vượt hạn mức; có nợ quá hạn 20 ngày"
+    }
+   ]
+  },
+  {
+   "id": "o-118",
+   "no": "DH-2611-00118",
+   "customerId": "c1",
+   "contractId": "hd-014",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-26T07:40:00+07:00",
+   "deliveryDate": "2026-11-26T14:00:00+07:00",
+   "deliveryWindow": "14:00–16:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c1-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-118-1",
+     "productId": "p-ron95",
+     "qty": 11000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 21050,
+     "discount": 120,
+     "price": 20930
+    },
+    {
+     "id": "o-118-2",
+     "productId": "p-do",
+     "qty": 7000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 100,
+     "price": 19140
+    }
+   ],
+   "status": "Đang thực hiện",
+   "history": [
+    {
+     "at": "2026-11-26T07:40:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-26T07:43:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-26T09:05:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    }
+   ]
+  },
+  {
+   "id": "o-117",
+   "no": "DH-2611-00117",
+   "customerId": "c3",
+   "quoteId": "q-11",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-25T11:15:00+07:00",
+   "deliveryDate": "2026-11-26T08:30:00+07:00",
+   "deliveryWindow": "08:30–10:30",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c3-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-117-1",
+     "productId": "p-do",
+     "qty": 6000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 150,
+     "price": 19090
+    }
+   ],
+   "status": "Đang thực hiện",
+   "noteForDispatch": "Gọi anh Vinh trước 15 phút để mở cổng công trường",
+   "history": [
+    {
+     "at": "2026-11-25T11:15:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-25T11:16:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-25T16:20:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    }
+   ]
+  },
+  {
+   "id": "o-116",
+   "no": "DH-2611-00116",
+   "customerId": "c6",
+   "contractId": "hd-021",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-25T08:30:00+07:00",
+   "deliveryDate": "2026-11-26T10:00:00+07:00",
+   "deliveryWindow": "10:00–12:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c6-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-116-1",
+     "productId": "p-do",
+     "qty": 12000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 200,
+     "price": 19040
+    }
+   ],
+   "status": "Đang thực hiện",
+   "noteForDispatch": "Vào cổng số 2, xe bồn chỉ được vào sau 10:00",
+   "history": [
+    {
+     "at": "2026-11-25T08:30:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-25T08:32:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-25T16:20:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    }
+   ]
+  },
+  {
+   "id": "o-115",
+   "no": "DH-2611-00115",
+   "customerId": "c5",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-11-23T11:00:00+07:00",
+   "deliveryDate": "2026-11-26T14:00:00+07:00",
+   "deliveryWindow": "14:00–17:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c5-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-115-1",
+     "productId": "p-do",
+     "qty": 5000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 80,
+     "price": 19160
+    }
+   ],
+   "status": "Tạm giữ",
+   "prevStatus": "Đang thực hiện",
+   "history": [
+    {
+     "at": "2026-11-23T11:00:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-23T11:05:00+07:00",
+     "by": "u-bich",
+     "to": "Chờ duyệt",
+     "from": "Nháp",
+     "note": "Có nợ quá hạn 42 ngày"
+    },
+    {
+     "at": "2026-11-23T14:30:00+07:00",
+     "by": "u-hung",
+     "to": "Đã duyệt",
+     "from": "Chờ duyệt",
+     "note": "Khách cam kết trả 50 tr trước 25/11"
+    },
+    {
+     "at": "2026-11-24T09:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-24T16:10:00+07:00",
+     "by": "system",
+     "to": "Tạm giữ",
+     "from": "Đang thực hiện",
+     "note": "Khách bị khóa bán (KTT): nợ quá hạn 45 ngày"
+    }
+   ]
+  },
+  {
+   "id": "o-113",
+   "no": "DH-2611-00113",
+   "customerId": "c6",
+   "contractId": "hd-021",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-24T14:00:00+07:00",
+   "deliveryDate": "2026-11-25T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c6-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-113-1",
+     "productId": "p-do",
+     "qty": 15000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 200,
+     "price": 19040
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-11-24T14:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-24T14:05:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-24T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-25T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-112",
+   "no": "DH-2611-00112",
+   "customerId": "c1",
+   "contractId": "hd-014",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-25T09:00:00+07:00",
+   "deliveryDate": "2026-11-26T07:30:00+07:00",
+   "deliveryWindow": "07:30–09:30",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c1-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-112-1",
+     "productId": "p-ron95",
+     "qty": 10000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 21050,
+     "discount": 120,
+     "price": 20930
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-11-25T09:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-25T09:03:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-25T14:20:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-26T08:25:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-110",
+   "no": "DH-2611-00110",
+   "customerId": "c2",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-11-25T10:20:00+07:00",
+   "deliveryDate": "2026-11-26T08:00:00+07:00",
+   "deliveryWindow": "08:00–10:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c2-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-110-1",
+     "productId": "p-e5",
+     "qty": 6000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 20180,
+     "discount": 80,
+     "price": 20100
+    }
+   ],
+   "status": "Đang thực hiện",
+   "noteForDispatch": "Bồn chỉ nhận tối đa 8.000 L/lần",
+   "history": [
+    {
+     "at": "2026-11-25T10:20:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-25T10:24:00+07:00",
+     "by": "u-bich",
+     "to": "Chờ duyệt",
+     "from": "Nháp",
+     "note": "Có nợ quá hạn 19 ngày"
+    },
+    {
+     "at": "2026-11-25T10:41:00+07:00",
+     "by": "u-khoa",
+     "to": "Đã duyệt",
+     "from": "Chờ duyệt",
+     "note": "Duyệt có điều kiện: chỉ giao tối đa 6.000 lít"
+    },
+    {
+     "at": "2026-11-25T15:10:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    }
+   ],
+   "approvalCondition": "Chỉ giao tối đa 6.000 lít"
+  },
+  {
+   "id": "o-108",
+   "no": "DH-2611-00108",
+   "customerId": "c1",
+   "contractId": "hd-014",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-22T14:00:00+07:00",
+   "deliveryDate": "2026-11-23T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c1-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-108-1",
+     "productId": "p-do",
+     "qty": 18000,
+     "periodCode": "KG-2611-03",
+     "basePrice": 19240,
+     "discount": 100,
+     "price": 19140
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-11-22T14:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-22T14:05:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-22T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-23T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-107",
+   "no": "DH-2611-00107",
+   "customerId": "c3",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-15T14:00:00+07:00",
+   "deliveryDate": "2026-11-16T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c3-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-107-1",
+     "productId": "p-do",
+     "qty": 12500,
+     "periodCode": "KG-2611-02",
+     "basePrice": 19410,
+     "discount": 150,
+     "price": 19260
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-11-15T14:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-15T14:05:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-15T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-16T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-106",
+   "no": "DH-2611-00106",
+   "customerId": "c6",
+   "contractId": "hd-021",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-09T14:00:00+07:00",
+   "deliveryDate": "2026-11-10T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c6-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-106-1",
+     "productId": "p-do",
+     "qty": 22000,
+     "periodCode": "KG-2611-02",
+     "basePrice": 19410,
+     "discount": 200,
+     "price": 19210
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-11-09T14:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-09T14:05:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-09T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-10T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-105",
+   "no": "DH-2611-00105",
+   "customerId": "c3",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-05T14:00:00+07:00",
+   "deliveryDate": "2026-11-06T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c3-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-105-1",
+     "productId": "p-do",
+     "qty": 8000,
+     "periodCode": "KG-2610-04",
+     "basePrice": 19520,
+     "discount": 150,
+     "price": 19370
+    }
+   ],
+   "status": "Hoàn tất",
+   "history": [
+    {
+     "at": "2026-11-05T14:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-05T14:05:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-05T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-06T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    },
+    {
+     "at": "2026-11-08T10:00:00+07:00",
+     "by": "system",
+     "to": "Hoàn tất",
+     "from": "Đã giao đủ"
+    }
+   ]
+  },
+  {
+   "id": "o-101",
+   "no": "DH-2611-00101",
+   "customerId": "c3",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-04T14:00:00+07:00",
+   "deliveryDate": "2026-11-05T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c3-l2",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-101-1",
+     "productId": "p-do",
+     "qty": 11000,
+     "periodCode": "KG-2610-04",
+     "basePrice": 19520,
+     "discount": 150,
+     "price": 19370
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-11-04T14:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-04T14:05:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-04T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-05T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-100",
+   "no": "DH-2611-00100",
+   "customerId": "c2",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-11-11T14:00:00+07:00",
+   "deliveryDate": "2026-11-12T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c2-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-100-1",
+     "productId": "p-e5",
+     "qty": 10000,
+     "periodCode": "KG-2611-02",
+     "basePrice": 20050,
+     "discount": 80,
+     "price": 19970
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-11-11T14:00:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-11T14:05:00+07:00",
+     "by": "u-bich",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-11T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-12T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-98",
+   "no": "DH-2611-00098",
+   "customerId": "c1",
+   "contractId": "hd-014",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-11-13T14:00:00+07:00",
+   "deliveryDate": "2026-11-14T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c1-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-98-1",
+     "productId": "p-ron95",
+     "qty": 20000,
+     "periodCode": "KG-2611-02",
+     "basePrice": 20890,
+     "discount": 120,
+     "price": 20770
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-11-13T14:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-13T14:05:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-11-13T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-11-14T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-90",
+   "no": "DH-2611-00090",
+   "customerId": "c3",
+   "salesRepId": "u-an",
+   "createdBy": "u-an",
+   "date": "2026-10-28T14:00:00+07:00",
+   "deliveryDate": "2026-10-29T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c3-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 30 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-90-1",
+     "productId": "p-do",
+     "qty": 9400,
+     "periodCode": "KG-2610-04",
+     "basePrice": 19520,
+     "discount": 150,
+     "price": 19370
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-10-28T14:00:00+07:00",
+     "by": "u-an",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-10-28T14:05:00+07:00",
+     "by": "u-an",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-10-28T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-10-29T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-85",
+   "no": "DH-2611-00085",
+   "customerId": "c2",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-10-21T14:00:00+07:00",
+   "deliveryDate": "2026-10-22T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c2-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-85-1",
+     "productId": "p-e5",
+     "qty": 14000,
+     "periodCode": "KG-2610-04",
+     "basePrice": 19870,
+     "discount": 80,
+     "price": 19790
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-10-21T14:00:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-10-21T14:05:00+07:00",
+     "by": "u-bich",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-10-21T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-10-22T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  },
+  {
+   "id": "o-70",
+   "no": "DH-2611-00070",
+   "customerId": "c5",
+   "salesRepId": "u-bich",
+   "createdBy": "u-bich",
+   "date": "2026-09-24T14:00:00+07:00",
+   "deliveryDate": "2026-09-25T08:00:00+07:00",
+   "deliveryWindow": "08:00–11:00",
+   "receiveMode": "Giao tận nơi",
+   "locationId": "c5-l1",
+   "suggestedWarehouseId": "w1",
+   "paymentTerm": "Trả chậm 15 ngày",
+   "pricingBasis": "Xuất kho",
+   "billingBasis": "L15",
+   "lines": [
+    {
+     "id": "o-70-1",
+     "productId": "p-do",
+     "qty": 6000,
+     "periodCode": "KG-2610-04",
+     "basePrice": 19520,
+     "discount": 80,
+     "price": 19440
+    }
+   ],
+   "status": "Đã giao đủ",
+   "history": [
+    {
+     "at": "2026-09-24T14:00:00+07:00",
+     "by": "u-bich",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-09-24T14:05:00+07:00",
+     "by": "u-bich",
+     "to": "Đã duyệt",
+     "from": "Nháp",
+     "note": "Trong hạn mức, duyệt tự động"
+    },
+    {
+     "at": "2026-09-24T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đang thực hiện",
+     "from": "Đã duyệt"
+    },
+    {
+     "at": "2026-09-25T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao đủ",
+     "from": "Đang thực hiện"
+    }
+   ]
+  }
+ ],
+ "approvals": [
+  {
+   "id": "ap-119",
+   "docType": "Đơn hàng",
+   "docId": "o-119",
+   "docNo": "DH-2611-00119",
+   "customerId": "c2",
+   "requestedBy": "u-bich",
+   "requestedAt": "2026-11-26T08:50:00+07:00",
+   "violations": [
+    {
+     "code": "CREDIT",
+     "label": "Vượt hạn mức công nợ",
+     "detail": "Vượt 25.646.320 ₫ (3,2%)",
+     "level": "TPKD"
+    },
+    {
+     "code": "OVERDUE",
+     "label": "Có nợ quá hạn",
+     "detail": "1 HĐ quá hạn, lâu nhất 20 ngày",
+     "level": "GD"
+    }
+   ],
+   "finalLevel": "GD",
+   "currentLevel": "TPKD",
+   "status": "Chờ duyệt",
+   "decisions": []
+  },
+  {
+   "id": "ap-120",
+   "docType": "Đơn hàng",
+   "docId": "o-120",
+   "docNo": "DH-2611-00120",
+   "customerId": "c1",
+   "requestedBy": "u-an",
+   "requestedAt": "2026-11-26T09:02:00+07:00",
+   "violations": [
+    {
+     "code": "CREDIT",
+     "label": "Vượt hạn mức công nợ",
+     "detail": "Vượt 102.210.860 ₫ (5,1%)",
+     "level": "TPKD"
+    }
+   ],
+   "finalLevel": "TPKD",
+   "currentLevel": "TPKD",
+   "status": "Chờ duyệt",
+   "decisions": []
+  },
+  {
+   "id": "ap-q13",
+   "docType": "Báo giá",
+   "docId": "q-13",
+   "docNo": "BG-2611-00013",
+   "customerId": "c2",
+   "requestedBy": "u-bich",
+   "requestedAt": "2026-11-26T08:12:00+07:00",
+   "violations": [
+    {
+     "code": "DISCOUNT",
+     "label": "Chiết khấu vượt mức NV",
+     "detail": "CK 350 đ/lít > mức NV 150 đ/lít",
+     "level": "GD"
+    }
+   ],
+   "finalLevel": "GD",
+   "currentLevel": "TPKD",
+   "status": "Chờ duyệt",
+   "decisions": []
+  },
+  {
+   "id": "ap-r450",
+   "docType": "Lệnh xuất kho",
+   "docId": "r-450",
+   "docNo": "LXK-KHO1-2611-00450",
+   "customerId": "c5",
+   "requestedBy": "system",
+   "requestedAt": "2026-11-24T16:10:00+07:00",
+   "violations": [
+    {
+     "code": "LOCKED",
+     "label": "Khách đang khóa bán",
+     "detail": "Nợ quá hạn 45 ngày, đang đối chiếu công nợ",
+     "level": "GD"
+    }
+   ],
+   "finalLevel": "GD",
+   "currentLevel": "GD",
+   "status": "Chờ duyệt",
+   "decisions": []
+  }
+ ],
+ "releases": [
+  {
+   "id": "r-301",
+   "no": "LXK-KHO1-2611-00301",
+   "orderId": "o-70",
+   "customerId": "c5",
+   "locationId": "c5-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-09-25T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-301-1",
+     "orderLineId": "o-70-1",
+     "productId": "p-do",
+     "qty": 6000,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 6000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-31",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 6000,
+     "liters": 6000,
+     "tempC": 29,
+     "density15": 845,
+     "vcf": 0.9882,
+     "l15": 5929,
+     "seal": "NC3011"
+    }
+   ],
+   "valveSeal": "NV301",
+   "exportedAt": "2026-09-25T06:55:00+07:00",
+   "exportPeriodCode": "KG-2610-04",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-09-24T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-09-24T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-09-24T16:12:00+07:00",
+     "by": "u-tx131",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-09-25T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-09-25T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-09-25T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-09-25T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-351",
+   "no": "LXK-KHO1-2611-00351",
+   "orderId": "o-85",
+   "customerId": "c2",
+   "locationId": "c2-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-10-22T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-351-1",
+     "orderLineId": "o-85-1",
+     "productId": "p-e5",
+     "qty": 14000,
+     "tankId": "t03",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 2,
+       "qty": 7000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-44",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-e5",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29,
+     "density15": 745,
+     "vcf": 0.9829,
+     "l15": 6880,
+     "seal": "NC3511"
+    },
+    {
+     "no": 2,
+     "productId": "p-e5",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29.5,
+     "density15": 745,
+     "vcf": 0.9823,
+     "l15": 6876,
+     "seal": "NC3512"
+    }
+   ],
+   "valveSeal": "NV351",
+   "exportedAt": "2026-10-22T06:55:00+07:00",
+   "exportPeriodCode": "KG-2610-04",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-10-21T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-10-21T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-10-21T16:12:00+07:00",
+     "by": "u-tx131",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-10-22T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-10-22T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-10-22T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-10-22T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-372",
+   "no": "LXK-KHO1-2611-00372",
+   "orderId": "o-90",
+   "customerId": "c3",
+   "locationId": "c3-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-10-29T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-372-1",
+     "orderLineId": "o-90-1",
+     "productId": "p-do",
+     "qty": 9400,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 6000
+      },
+      {
+       "no": 2,
+       "qty": 3400
+      }
+     ]
+    }
+   ],
+   "tripId": "t-49",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 6000,
+     "liters": 6000,
+     "tempC": 29,
+     "density15": 845,
+     "vcf": 0.9882,
+     "l15": 5929,
+     "seal": "NC3721"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 3400,
+     "liters": 3400,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 3359,
+     "seal": "NC3722"
+    }
+   ],
+   "valveSeal": "NV372",
+   "exportedAt": "2026-10-29T06:55:00+07:00",
+   "exportPeriodCode": "KG-2610-04",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-10-28T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-10-28T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-10-28T16:12:00+07:00",
+     "by": "u-tx127",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-10-29T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-10-29T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-10-29T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-10-29T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-405",
+   "no": "LXK-KHO1-2611-00405",
+   "orderId": "o-98",
+   "customerId": "c1",
+   "locationId": "c1-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-14T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-405-1",
+     "orderLineId": "o-98-1",
+     "productId": "p-ron95",
+     "qty": 20000,
+     "tankId": "t01",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 2,
+       "qty": 7000
+      },
+      {
+       "no": 3,
+       "qty": 4000
+      },
+      {
+       "no": 4,
+       "qty": 2000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-60",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-ron95",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29,
+     "density15": 742,
+     "vcf": 0.9828,
+     "l15": 6880,
+     "seal": "NC4051"
+    },
+    {
+     "no": 2,
+     "productId": "p-ron95",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29.5,
+     "density15": 742,
+     "vcf": 0.9822,
+     "l15": 6875,
+     "seal": "NC4052"
+    },
+    {
+     "no": 3,
+     "productId": "p-ron95",
+     "meterStart": 0,
+     "meterEnd": 4000,
+     "liters": 4000,
+     "tempC": 30,
+     "density15": 742,
+     "vcf": 0.9816,
+     "l15": 3926,
+     "seal": "NC4053"
+    },
+    {
+     "no": 4,
+     "productId": "p-ron95",
+     "meterStart": 0,
+     "meterEnd": 2000,
+     "liters": 2000,
+     "tempC": 30.5,
+     "density15": 742,
+     "vcf": 0.981,
+     "l15": 1962,
+     "seal": "NC4054"
+    }
+   ],
+   "valveSeal": "NV405",
+   "exportedAt": "2026-11-14T06:55:00+07:00",
+   "exportPeriodCode": "KG-2611-02",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-13T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-13T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-13T16:12:00+07:00",
+     "by": "u-tx152",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-14T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-14T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-14T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-14T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-398",
+   "no": "LXK-KHO1-2611-00398",
+   "orderId": "o-100",
+   "customerId": "c2",
+   "locationId": "c2-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-12T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-398-1",
+     "orderLineId": "o-100-1",
+     "productId": "p-e5",
+     "qty": 10000,
+     "tankId": "t03",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 6000
+      },
+      {
+       "no": 2,
+       "qty": 4000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-58",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-e5",
+     "meterStart": 0,
+     "meterEnd": 6000,
+     "liters": 6000,
+     "tempC": 29,
+     "density15": 745,
+     "vcf": 0.9829,
+     "l15": 5897,
+     "seal": "NC3981"
+    },
+    {
+     "no": 2,
+     "productId": "p-e5",
+     "meterStart": 0,
+     "meterEnd": 4000,
+     "liters": 4000,
+     "tempC": 29.5,
+     "density15": 745,
+     "vcf": 0.9823,
+     "l15": 3929,
+     "seal": "NC3982"
+    }
+   ],
+   "valveSeal": "NV398",
+   "exportedAt": "2026-11-12T06:55:00+07:00",
+   "exportPeriodCode": "KG-2611-02",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-11T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-11T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-11T16:12:00+07:00",
+     "by": "u-tx131",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-12T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-12T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-12T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-12T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-381",
+   "no": "LXK-KHO1-2611-00381",
+   "orderId": "o-101",
+   "customerId": "c3",
+   "locationId": "c3-l2",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-05T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-381-1",
+     "orderLineId": "o-101-1",
+     "productId": "p-do",
+     "qty": 11000,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 2,
+       "qty": 4000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-52",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29,
+     "density15": 845,
+     "vcf": 0.9882,
+     "l15": 6917,
+     "seal": "NC3811"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 4000,
+     "liters": 4000,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 3951,
+     "seal": "NC3812"
+    }
+   ],
+   "valveSeal": "NV381",
+   "exportedAt": "2026-11-05T06:55:00+07:00",
+   "exportPeriodCode": "KG-2610-04",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-04T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-04T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-04T16:12:00+07:00",
+     "by": "u-tx127",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-05T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-05T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-05T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-05T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-383",
+   "no": "LXK-KHO1-2611-00383",
+   "orderId": "o-105",
+   "customerId": "c3",
+   "locationId": "c3-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-06T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-383-1",
+     "orderLineId": "o-105-1",
+     "productId": "p-do",
+     "qty": 8000,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 6000
+      },
+      {
+       "no": 2,
+       "qty": 2000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-53",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 6000,
+     "liters": 6000,
+     "tempC": 29,
+     "density15": 845,
+     "vcf": 0.9882,
+     "l15": 5929,
+     "seal": "NC3831"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 2000,
+     "liters": 2000,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 1976,
+     "seal": "NC3832"
+    }
+   ],
+   "valveSeal": "NV383",
+   "exportedAt": "2026-11-06T06:55:00+07:00",
+   "exportPeriodCode": "KG-2610-04",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-05T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-05T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-05T16:12:00+07:00",
+     "by": "u-tx152",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-06T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-06T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-06T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-06T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-392",
+   "no": "LXK-KHO1-2611-00392",
+   "orderId": "o-106",
+   "customerId": "c6",
+   "locationId": "c6-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-10T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-392-1",
+     "orderLineId": "o-106-1",
+     "productId": "p-do",
+     "qty": 22000,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 2,
+       "qty": 7000
+      },
+      {
+       "no": 3,
+       "qty": 4000
+      },
+      {
+       "no": 4,
+       "qty": 4000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-56",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29,
+     "density15": 845,
+     "vcf": 0.9882,
+     "l15": 6917,
+     "seal": "NC3921"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 6915,
+     "seal": "NC3922"
+    },
+    {
+     "no": 3,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 4000,
+     "liters": 4000,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 3950,
+     "seal": "NC3923"
+    },
+    {
+     "no": 4,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 4000,
+     "liters": 4000,
+     "tempC": 30.5,
+     "density15": 845,
+     "vcf": 0.987,
+     "l15": 3948,
+     "seal": "NC3924"
+    }
+   ],
+   "valveSeal": "NV392",
+   "exportedAt": "2026-11-10T06:55:00+07:00",
+   "exportPeriodCode": "KG-2611-02",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-09T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-09T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-09T16:12:00+07:00",
+     "by": "u-tx131",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-10T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-10T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-10T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-10T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-414",
+   "no": "LXK-KHO1-2611-00414",
+   "orderId": "o-107",
+   "customerId": "c3",
+   "locationId": "c3-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-16T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-414-1",
+     "orderLineId": "o-107-1",
+     "productId": "p-do",
+     "qty": 12500,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 2,
+       "qty": 5500
+      }
+     ]
+    }
+   ],
+   "tripId": "t-63",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29,
+     "density15": 845,
+     "vcf": 0.9882,
+     "l15": 6917,
+     "seal": "NC4141"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 5500,
+     "liters": 5500,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 5433,
+     "seal": "NC4142"
+    }
+   ],
+   "valveSeal": "NV414",
+   "exportedAt": "2026-11-16T06:55:00+07:00",
+   "exportPeriodCode": "KG-2611-02",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-15T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-15T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-15T16:12:00+07:00",
+     "by": "u-tx127",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-16T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-16T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-16T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-16T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-431",
+   "no": "LXK-KHO1-2611-00431",
+   "orderId": "o-108",
+   "customerId": "c1",
+   "locationId": "c1-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-23T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-431-1",
+     "orderLineId": "o-108-1",
+     "productId": "p-do",
+     "qty": 18000,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 2,
+       "qty": 6000
+      },
+      {
+       "no": 3,
+       "qty": 5000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-68",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29,
+     "density15": 845,
+     "vcf": 0.9882,
+     "l15": 6917,
+     "seal": "NC4311"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 6000,
+     "liters": 6000,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 5927,
+     "seal": "NC4312"
+    },
+    {
+     "no": 3,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 5000,
+     "liters": 5000,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 4937,
+     "seal": "NC4313"
+    }
+   ],
+   "valveSeal": "NV431",
+   "exportedAt": "2026-11-23T06:55:00+07:00",
+   "exportPeriodCode": "KG-2611-03",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-22T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-22T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-22T16:12:00+07:00",
+     "by": "u-tx127",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-23T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-23T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-23T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-23T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-440",
+   "no": "LXK-KHO1-2611-00440",
+   "orderId": "o-113",
+   "customerId": "c6",
+   "locationId": "c6-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-25T06:40:00+07:00",
+   "lines": [
+    {
+     "id": "r-440-1",
+     "orderLineId": "o-113-1",
+     "productId": "p-do",
+     "qty": 15000,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 2,
+       "qty": 6000
+      },
+      {
+       "no": 3,
+       "qty": 2000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-71",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 7000,
+     "liters": 7000,
+     "tempC": 29,
+     "density15": 845,
+     "vcf": 0.9882,
+     "l15": 6917,
+     "seal": "NC4401"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 6000,
+     "liters": 6000,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 5927,
+     "seal": "NC4402"
+    },
+    {
+     "no": 3,
+     "productId": "p-do",
+     "meterStart": 0,
+     "meterEnd": 2000,
+     "liters": 2000,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 1975,
+     "seal": "NC4403"
+    }
+   ],
+   "valveSeal": "NV440",
+   "exportedAt": "2026-11-25T06:55:00+07:00",
+   "exportPeriodCode": "KG-2611-03",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-24T15:30:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-24T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-24T16:12:00+07:00",
+     "by": "u-tx127",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-25T06:35:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-25T06:55:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-25T07:05:00+07:00",
+     "by": "system",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-25T09:30:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-446",
+   "no": "LXK-KHO1-2611-00446",
+   "orderId": "o-110",
+   "customerId": "c2",
+   "locationId": "c2-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T06:30:00+07:00",
+   "lines": [
+    {
+     "id": "r-446-1",
+     "orderLineId": "o-110-1",
+     "productId": "p-e5",
+     "qty": 6000,
+     "tankId": "t03",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 6000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-74",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-e5",
+     "meterStart": 120340,
+     "meterEnd": 126340,
+     "liters": 6000,
+     "tempC": 28.5,
+     "density15": 745,
+     "vcf": 0.9835,
+     "l15": 5901,
+     "seal": "NC4461"
+    }
+   ],
+   "valveSeal": "NV446",
+   "exportedAt": "2026-11-26T06:52:00+07:00",
+   "exportPeriodCode": "KG-2611-03",
+   "status": "Đang giao",
+   "history": [
+    {
+     "at": "2026-11-25T15:10:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-25T15:40:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-25T15:52:00+07:00",
+     "by": "u-tx131",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-26T06:30:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-26T06:52:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-26T07:00:00+07:00",
+     "by": "u-tx131",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    }
+   ]
+  },
+  {
+   "id": "r-447",
+   "no": "LXK-KHO1-2611-00447",
+   "orderId": "o-112",
+   "customerId": "c1",
+   "locationId": "c1-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T05:30:00+07:00",
+   "lines": [
+    {
+     "id": "r-447-1",
+     "orderLineId": "o-112-1",
+     "productId": "p-ron95",
+     "qty": 10170,
+     "tankId": "t01",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 6000
+      },
+      {
+       "no": 2,
+       "qty": 4170
+      }
+     ]
+    }
+   ],
+   "tripId": "t-75",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-ron95",
+     "meterStart": 88120,
+     "meterEnd": 94120,
+     "liters": 6000,
+     "tempC": 27.5,
+     "density15": 742,
+     "vcf": 0.9847,
+     "l15": 5908,
+     "seal": "NC4471"
+    },
+    {
+     "no": 2,
+     "productId": "p-ron95",
+     "meterStart": 41005,
+     "meterEnd": 45175,
+     "liters": 4170,
+     "tempC": 27.5,
+     "density15": 742,
+     "vcf": 0.9847,
+     "l15": 4106,
+     "seal": "NC4472"
+    }
+   ],
+   "valveSeal": "NV447",
+   "exportedAt": "2026-11-26T05:52:00+07:00",
+   "exportPeriodCode": "KG-2611-03",
+   "status": "Đã giao",
+   "history": [
+    {
+     "at": "2026-11-25T14:20:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-25T14:50:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-25T15:02:00+07:00",
+     "by": "u-tx152",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-26T05:30:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-26T05:52:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-26T06:00:00+07:00",
+     "by": "u-tx152",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    },
+    {
+     "at": "2026-11-26T08:25:00+07:00",
+     "by": "system",
+     "to": "Đã giao",
+     "from": "Đang giao"
+    }
+   ]
+  },
+  {
+   "id": "r-448",
+   "no": "LXK-KHO1-2611-00448",
+   "orderId": "o-117",
+   "customerId": "c3",
+   "locationId": "c3-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T07:00:00+07:00",
+   "lines": [
+    {
+     "id": "r-448-1",
+     "orderLineId": "o-117-1",
+     "productId": "p-do",
+     "qty": 6000,
+     "tankId": "t04",
+     "compartments": [
+      {
+       "no": 2,
+       "qty": 6000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-76",
+   "readings": [
+    {
+     "no": 2,
+     "productId": "p-do",
+     "meterStart": 201550,
+     "meterEnd": 207550,
+     "liters": 6000,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 5927,
+     "seal": "NC4482"
+    }
+   ],
+   "valveSeal": "NV448",
+   "exportedAt": "2026-11-26T07:48:00+07:00",
+   "exportPeriodCode": "KG-2611-03",
+   "status": "Đang giao",
+   "history": [
+    {
+     "at": "2026-11-25T16:20:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-25T16:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-25T16:42:00+07:00",
+     "by": "u-tx127",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-26T07:12:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-26T07:48:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-26T07:55:00+07:00",
+     "by": "u-tx127",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    }
+   ]
+  },
+  {
+   "id": "r-449",
+   "no": "LXK-KHO1-2611-00449",
+   "orderId": "o-116",
+   "customerId": "c6",
+   "locationId": "c6-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T07:00:00+07:00",
+   "lines": [
+    {
+     "id": "r-449-1",
+     "orderLineId": "o-116-1",
+     "productId": "p-do",
+     "qty": 12000,
+     "tankId": "t05",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 4,
+       "qty": 5000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-76",
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "meterStart": 195000,
+     "meterEnd": 202000,
+     "liters": 7000,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 6915,
+     "seal": "NC4491"
+    },
+    {
+     "no": 4,
+     "productId": "p-do",
+     "meterStart": 207550,
+     "meterEnd": 212550,
+     "liters": 5000,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 4939,
+     "seal": "NC4494"
+    }
+   ],
+   "valveSeal": "NV449",
+   "exportedAt": "2026-11-26T07:48:00+07:00",
+   "exportPeriodCode": "KG-2611-03",
+   "status": "Đang giao",
+   "history": [
+    {
+     "at": "2026-11-25T16:20:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-25T16:30:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    },
+    {
+     "at": "2026-11-25T16:42:00+07:00",
+     "by": "u-tx127",
+     "to": "Tài xế đã nhận",
+     "from": "Đã gán xe"
+    },
+    {
+     "at": "2026-11-26T07:12:00+07:00",
+     "by": "u-luc",
+     "to": "Đang xuất",
+     "from": "Tài xế đã nhận"
+    },
+    {
+     "at": "2026-11-26T07:48:00+07:00",
+     "by": "u-luc",
+     "to": "Đã xuất kho",
+     "from": "Đang xuất"
+    },
+    {
+     "at": "2026-11-26T07:55:00+07:00",
+     "by": "u-tx127",
+     "to": "Đang giao",
+     "from": "Đã xuất kho"
+    }
+   ]
+  },
+  {
+   "id": "r-450",
+   "no": "LXK-KHO1-2611-00450",
+   "orderId": "o-115",
+   "customerId": "c5",
+   "locationId": "c5-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T13:00:00+07:00",
+   "lines": [
+    {
+     "id": "r-450-1",
+     "orderLineId": "o-115-1",
+     "productId": "p-do",
+     "qty": 5000,
+     "tankId": "t04",
+     "compartments": []
+    }
+   ],
+   "status": "Tạm giữ – công nợ",
+   "holdReason": "Khách bị khóa bán: nợ quá hạn 45 ngày (KTT Bùi Thanh Mai, 24/11)",
+   "history": [
+    {
+     "at": "2026-11-24T09:00:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-24T16:10:00+07:00",
+     "by": "system",
+     "to": "Tạm giữ – công nợ",
+     "from": "Mới",
+     "note": "HM-R2: khách bị khóa bán"
+    }
+   ]
+  },
+  {
+   "id": "r-451",
+   "no": "LXK-KHO1-2611-00451",
+   "orderId": "o-118",
+   "customerId": "c1",
+   "locationId": "c1-l1",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T12:30:00+07:00",
+   "lines": [
+    {
+     "id": "r-451-1",
+     "orderLineId": "o-118-1",
+     "productId": "p-ron95",
+     "qty": 11000,
+     "tankId": "t02",
+     "compartments": [
+      {
+       "no": 1,
+       "qty": 7000
+      },
+      {
+       "no": 3,
+       "qty": 4000
+      }
+     ]
+    },
+    {
+     "id": "r-451-2",
+     "orderLineId": "o-118-2",
+     "productId": "p-do",
+     "qty": 7000,
+     "tankId": "t05",
+     "compartments": [
+      {
+       "no": 2,
+       "qty": 7000
+      }
+     ]
+    }
+   ],
+   "tripId": "t-77",
+   "status": "Đã gán xe",
+   "history": [
+    {
+     "at": "2026-11-26T09:00:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-26T09:05:00+07:00",
+     "by": "u-tam",
+     "to": "Đã gán xe",
+     "from": "Mới"
+    }
+   ]
+  },
+  {
+   "id": "r-452",
+   "no": "LXK-KHO1-2611-00452",
+   "orderId": "o-122",
+   "customerId": "c4",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T11:00:00+07:00",
+   "lines": [
+    {
+     "id": "r-452-1",
+     "orderLineId": "o-122-1",
+     "productId": "p-ron95",
+     "qty": 9000,
+     "tankId": "t01",
+     "compartments": []
+    }
+   ],
+   "customerVehicle": {
+    "plate": "51C-902.17",
+    "driver": "Tạ Văn Khải",
+    "idNo": "079088004512",
+    "permit": "GP-HNG-2026-3317",
+    "letter": "GGT-SN-1125"
+   },
+   "status": "Tạm giữ – công nợ",
+   "holdReason": "Khách trả trước: chưa nhận đủ tiền (0 / 188.640.000 ₫)",
+   "history": [
+    {
+     "at": "2026-11-26T08:00:00+07:00",
+     "by": "u-tam",
+     "to": "Mới"
+    },
+    {
+     "at": "2026-11-26T08:00:00+07:00",
+     "by": "system",
+     "to": "Tạm giữ – công nợ",
+     "from": "Mới",
+     "note": "HM-R3: khách trả trước chưa đủ tiền"
+    }
+   ]
+  }
+ ],
+ "trips": [
+  {
+   "id": "t-31",
+   "no": "CX-2611-00031",
+   "vehicleId": "v4",
+   "driverId": "d131",
+   "warehouseId": "w1",
+   "plannedOut": "2026-09-25T06:40:00+07:00",
+   "releaseIds": [
+    "r-301"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-09-24T16:00:00+07:00",
+   "acceptedAt": "2026-09-24T16:12:00+07:00",
+   "departedAt": "2026-09-25T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-09-24T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-09-25T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-09-25T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-44",
+   "no": "CX-2611-00044",
+   "vehicleId": "v2",
+   "driverId": "d131",
+   "warehouseId": "w1",
+   "plannedOut": "2026-10-22T06:40:00+07:00",
+   "releaseIds": [
+    "r-351"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-10-21T16:00:00+07:00",
+   "acceptedAt": "2026-10-21T16:12:00+07:00",
+   "departedAt": "2026-10-22T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-10-21T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-10-22T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-10-22T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-49",
+   "no": "CX-2611-00049",
+   "vehicleId": "v3",
+   "driverId": "d127",
+   "warehouseId": "w1",
+   "plannedOut": "2026-10-29T06:40:00+07:00",
+   "releaseIds": [
+    "r-372"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-10-28T16:00:00+07:00",
+   "acceptedAt": "2026-10-28T16:12:00+07:00",
+   "departedAt": "2026-10-29T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-10-28T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-10-29T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-10-29T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-60",
+   "no": "CX-2611-00060",
+   "vehicleId": "v6",
+   "driverId": "d152",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-14T06:40:00+07:00",
+   "releaseIds": [
+    "r-405"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-13T16:00:00+07:00",
+   "acceptedAt": "2026-11-13T16:12:00+07:00",
+   "departedAt": "2026-11-14T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-13T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-14T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-14T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-58",
+   "no": "CX-2611-00058",
+   "vehicleId": "v4",
+   "driverId": "d131",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-12T06:40:00+07:00",
+   "releaseIds": [
+    "r-398"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-11T16:00:00+07:00",
+   "acceptedAt": "2026-11-11T16:12:00+07:00",
+   "departedAt": "2026-11-12T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-11T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-12T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-12T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-52",
+   "no": "CX-2611-00052",
+   "vehicleId": "v2",
+   "driverId": "d127",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-05T06:40:00+07:00",
+   "releaseIds": [
+    "r-381"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-04T16:00:00+07:00",
+   "acceptedAt": "2026-11-04T16:12:00+07:00",
+   "departedAt": "2026-11-05T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-04T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-05T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-05T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-53",
+   "no": "CX-2611-00053",
+   "vehicleId": "v3",
+   "driverId": "d152",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-06T06:40:00+07:00",
+   "releaseIds": [
+    "r-383"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-05T16:00:00+07:00",
+   "acceptedAt": "2026-11-05T16:12:00+07:00",
+   "departedAt": "2026-11-06T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-05T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-06T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-06T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-56",
+   "no": "CX-2611-00056",
+   "vehicleId": "v6",
+   "driverId": "d131",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-10T06:40:00+07:00",
+   "releaseIds": [
+    "r-392"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-09T16:00:00+07:00",
+   "acceptedAt": "2026-11-09T16:12:00+07:00",
+   "departedAt": "2026-11-10T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-09T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-10T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-10T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-63",
+   "no": "CX-2611-00063",
+   "vehicleId": "v1",
+   "driverId": "d127",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-16T06:40:00+07:00",
+   "releaseIds": [
+    "r-414"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-15T16:00:00+07:00",
+   "acceptedAt": "2026-11-15T16:12:00+07:00",
+   "departedAt": "2026-11-16T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-15T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-16T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-16T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-68",
+   "no": "CX-2611-00068",
+   "vehicleId": "v1",
+   "driverId": "d127",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-23T06:40:00+07:00",
+   "releaseIds": [
+    "r-431"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-22T16:00:00+07:00",
+   "acceptedAt": "2026-11-22T16:12:00+07:00",
+   "departedAt": "2026-11-23T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-22T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-23T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-23T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-71",
+   "no": "CX-2611-00071",
+   "vehicleId": "v1",
+   "driverId": "d127",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-25T06:40:00+07:00",
+   "releaseIds": [
+    "r-440"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-24T16:00:00+07:00",
+   "acceptedAt": "2026-11-24T16:12:00+07:00",
+   "departedAt": "2026-11-25T07:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-24T16:00:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-25T06:35:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-25T11:10:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-74",
+   "no": "CX-2611-00074",
+   "vehicleId": "v4",
+   "driverId": "d131",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T06:30:00+07:00",
+   "releaseIds": [
+    "r-446"
+   ],
+   "status": "Đang chạy",
+   "assignedAt": "2026-11-25T15:40:00+07:00",
+   "acceptedAt": "2026-11-25T15:52:00+07:00",
+   "departedAt": "2026-11-26T07:00:00+07:00",
+   "pos": {
+    "x": 590,
+    "y": 380,
+    "at": "2026-11-26T09:18:00+07:00",
+    "speed": 38
+   },
+   "history": [
+    {
+     "at": "2026-11-25T15:40:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-26T06:30:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    }
+   ]
+  },
+  {
+   "id": "t-75",
+   "no": "CX-2611-00075",
+   "vehicleId": "v3",
+   "driverId": "d152",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T05:30:00+07:00",
+   "releaseIds": [
+    "r-447"
+   ],
+   "status": "Kết thúc",
+   "assignedAt": "2026-11-25T14:50:00+07:00",
+   "acceptedAt": "2026-11-25T15:02:00+07:00",
+   "departedAt": "2026-11-26T06:00:00+07:00",
+   "pos": {
+    "x": 520,
+    "y": 520,
+    "at": "2026-11-26T09:05:00+07:00",
+    "speed": 0
+   },
+   "history": [
+    {
+     "at": "2026-11-25T14:50:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-26T05:30:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-26T09:05:00+07:00",
+     "by": "system",
+     "to": "Kết thúc",
+     "from": "Đang chạy"
+    }
+   ]
+  },
+  {
+   "id": "t-76",
+   "no": "CX-2611-00076",
+   "vehicleId": "v1",
+   "driverId": "d127",
+   "assistant": "Lê Hoàng Phúc",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T07:00:00+07:00",
+   "releaseIds": [
+    "r-448",
+    "r-449"
+   ],
+   "status": "Đang chạy",
+   "assignedAt": "2026-11-25T16:30:00+07:00",
+   "acceptedAt": "2026-11-25T16:42:00+07:00",
+   "departedAt": "2026-11-26T07:55:00+07:00",
+   "pos": {
+    "x": 470,
+    "y": 482,
+    "at": "2026-11-26T09:19:00+07:00",
+    "speed": 22
+   },
+   "history": [
+    {
+     "at": "2026-11-25T16:30:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    },
+    {
+     "at": "2026-11-26T07:12:00+07:00",
+     "by": "system",
+     "to": "Đang chạy",
+     "from": "Kế hoạch"
+    }
+   ]
+  },
+  {
+   "id": "t-77",
+   "no": "CX-2611-00077",
+   "vehicleId": "v2",
+   "driverId": "d127",
+   "warehouseId": "w1",
+   "plannedOut": "2026-11-26T12:30:00+07:00",
+   "releaseIds": [
+    "r-451"
+   ],
+   "status": "Kế hoạch",
+   "assignedAt": "2026-11-26T09:05:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-26T09:05:00+07:00",
+     "by": "u-tam",
+     "to": "Kế hoạch"
+    }
+   ]
+  }
+ ],
+ "deliveries": [
+  {
+   "id": "g-301",
+   "no": "PGN-2611-00301",
+   "releaseId": "r-301",
+   "customerId": "c5",
+   "locationId": "c5-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-09-25T08:55:00+07:00",
+   "finishedAt": "2026-09-25T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC3011",
+     "actual": "NC3011",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "liters": 5993,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 5920,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    }
+   ],
+   "receiver": {
+    "name": "Phan Văn Quý",
+    "title": "Thủ kho",
+    "phone": "0908 773 610",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-09-25T09:30:00+07:00",
+   "serverReceivedAt": "2026-09-25T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-09-25T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-09-25T09:30:00+07:00",
+     "by": "u-tx131",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-351",
+   "no": "PGN-2611-00351",
+   "releaseId": "r-351",
+   "customerId": "c2",
+   "locationId": "c2-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-10-22T08:55:00+07:00",
+   "finishedAt": "2026-10-22T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC3511",
+     "actual": "NC3511",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC3512",
+     "actual": "NC3512",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-e5",
+     "liters": 6983,
+     "tempC": 29.5,
+     "density15": 745,
+     "vcf": 0.9823,
+     "l15": 6859,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-e5",
+     "liters": 7004,
+     "tempC": 30,
+     "density15": 745,
+     "vcf": 0.9817,
+     "l15": 6876,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    }
+   ],
+   "receiver": {
+    "name": "Võ Thị Hạnh",
+    "title": "Thủ kho",
+    "phone": "0918 225 774",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-10-22T09:30:00+07:00",
+   "serverReceivedAt": "2026-10-22T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-10-22T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-10-22T09:30:00+07:00",
+     "by": "u-tx131",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-372",
+   "no": "PGN-2611-00372",
+   "releaseId": "r-372",
+   "customerId": "c3",
+   "locationId": "c3-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-10-29T08:55:00+07:00",
+   "finishedAt": "2026-10-29T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC3721",
+     "actual": "NC3721",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC3722",
+     "actual": "NC3722",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "liters": 5988,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 5915,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "liters": 3402,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 3359,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    }
+   ],
+   "receiver": {
+    "name": "Lâm Quang Vinh",
+    "title": "Thủ kho",
+    "phone": "0937 880 312",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-10-29T09:30:00+07:00",
+   "serverReceivedAt": "2026-10-29T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-10-29T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-10-29T09:30:00+07:00",
+     "by": "u-tx127",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-405",
+   "no": "PGN-2611-00405",
+   "releaseId": "r-405",
+   "customerId": "c1",
+   "locationId": "c1-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-14T08:55:00+07:00",
+   "finishedAt": "2026-11-14T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC4051",
+     "actual": "NC4051",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC4052",
+     "actual": "NC4052",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 3,
+     "expected": "NC4053",
+     "actual": "NC4053",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 4,
+     "expected": "NC4054",
+     "actual": "NC4054",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-ron95",
+     "liters": 6975,
+     "tempC": 29.5,
+     "density15": 742,
+     "vcf": 0.9822,
+     "l15": 6851,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-ron95",
+     "liters": 7004,
+     "tempC": 30,
+     "density15": 742,
+     "vcf": 0.9816,
+     "l15": 6875,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    },
+    {
+     "no": 3,
+     "productId": "p-ron95",
+     "liters": 4002,
+     "tempC": 30.5,
+     "density15": 742,
+     "vcf": 0.981,
+     "l15": 3926,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 3"
+    },
+    {
+     "no": 4,
+     "productId": "p-ron95",
+     "liters": 2001,
+     "tempC": 31,
+     "density15": 742,
+     "vcf": 0.9804,
+     "l15": 1962,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 4"
+    }
+   ],
+   "receiver": {
+    "name": "Trần Văn Lộc",
+    "title": "Thủ kho",
+    "phone": "0903 412 588",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-11-14T09:30:00+07:00",
+   "serverReceivedAt": "2026-11-14T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-14T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-14T09:30:00+07:00",
+     "by": "u-tx152",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-398",
+   "no": "PGN-2611-00398",
+   "releaseId": "r-398",
+   "customerId": "c2",
+   "locationId": "c2-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-12T08:55:00+07:00",
+   "finishedAt": "2026-11-12T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC3981",
+     "actual": "NC3981",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC3982",
+     "actual": "NC3982",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-e5",
+     "liters": 5988,
+     "tempC": 29.5,
+     "density15": 745,
+     "vcf": 0.9823,
+     "l15": 5882,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-e5",
+     "liters": 4002,
+     "tempC": 30,
+     "density15": 745,
+     "vcf": 0.9817,
+     "l15": 3929,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    }
+   ],
+   "receiver": {
+    "name": "Võ Thị Hạnh",
+    "title": "Thủ kho",
+    "phone": "0918 225 774",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-11-12T09:30:00+07:00",
+   "serverReceivedAt": "2026-11-12T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-12T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-12T09:30:00+07:00",
+     "by": "u-tx131",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-381",
+   "no": "PGN-2611-00381",
+   "releaseId": "r-381",
+   "customerId": "c3",
+   "locationId": "c3-l2",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-05T08:55:00+07:00",
+   "finishedAt": "2026-11-05T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC3811",
+     "actual": "NC3811",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC3812",
+     "actual": "NC3812",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "liters": 6986,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 6901,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "liters": 4001,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 3951,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    }
+   ],
+   "receiver": {
+    "name": "Đinh Công Hậu",
+    "title": "Thủ kho",
+    "phone": "0937 880 455",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-11-05T09:30:00+07:00",
+   "serverReceivedAt": "2026-11-05T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-05T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-05T09:30:00+07:00",
+     "by": "u-tx127",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-383",
+   "no": "PGN-2611-00383",
+   "releaseId": "r-383",
+   "customerId": "c3",
+   "locationId": "c3-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-06T08:55:00+07:00",
+   "finishedAt": "2026-11-06T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC3831",
+     "actual": "NC3831",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC3832",
+     "actual": "NC3832",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "liters": 5990,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 5917,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "liters": 2001,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 1976,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    }
+   ],
+   "receiver": {
+    "name": "Lâm Quang Vinh",
+    "title": "Thủ kho",
+    "phone": "0937 880 312",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-11-06T09:30:00+07:00",
+   "serverReceivedAt": "2026-11-06T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-06T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-06T09:30:00+07:00",
+     "by": "u-tx152",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-392",
+   "no": "PGN-2611-00392",
+   "releaseId": "r-392",
+   "customerId": "c6",
+   "locationId": "c6-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-10T08:55:00+07:00",
+   "finishedAt": "2026-11-10T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC3921",
+     "actual": "NC3921",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC3922",
+     "actual": "NC3922",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 3,
+     "expected": "NC3923",
+     "actual": "NC3923",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 4,
+     "expected": "NC3924",
+     "actual": "NC3924",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "liters": 6969,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 6884,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "liters": 7003,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 6915,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    },
+    {
+     "no": 3,
+     "productId": "p-do",
+     "liters": 4002,
+     "tempC": 30.5,
+     "density15": 845,
+     "vcf": 0.987,
+     "l15": 3950,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 3"
+    },
+    {
+     "no": 4,
+     "productId": "p-do",
+     "liters": 4002,
+     "tempC": 31,
+     "density15": 845,
+     "vcf": 0.9866,
+     "l15": 3948,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 4"
+    }
+   ],
+   "receiver": {
+    "name": "Nguyễn Hữu Tài",
+    "title": "Thủ kho",
+    "phone": "0913 640 118",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-11-10T09:30:00+07:00",
+   "serverReceivedAt": "2026-11-10T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-10T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-10T09:30:00+07:00",
+     "by": "u-tx131",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-414",
+   "no": "PGN-2611-00414",
+   "releaseId": "r-414",
+   "customerId": "c3",
+   "locationId": "c3-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-16T08:55:00+07:00",
+   "finishedAt": "2026-11-16T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC4141",
+     "actual": "NC4141",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC4142",
+     "actual": "NC4142",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "liters": 6983,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 6898,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "liters": 5502,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 5433,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    }
+   ],
+   "receiver": {
+    "name": "Lâm Quang Vinh",
+    "title": "Thủ kho",
+    "phone": "0937 880 312",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-11-16T09:30:00+07:00",
+   "serverReceivedAt": "2026-11-16T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-16T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-16T09:30:00+07:00",
+     "by": "u-tx127",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-431",
+   "no": "PGN-2611-00431",
+   "releaseId": "r-431",
+   "customerId": "c1",
+   "locationId": "c1-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-23T08:55:00+07:00",
+   "finishedAt": "2026-11-23T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC4311",
+     "actual": "NC4311",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC4312",
+     "actual": "NC4312",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 3,
+     "expected": "NC4313",
+     "actual": "NC4313",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "liters": 6975,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 6890,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "liters": 6003,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 5927,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    },
+    {
+     "no": 3,
+     "productId": "p-do",
+     "liters": 5002,
+     "tempC": 30.5,
+     "density15": 845,
+     "vcf": 0.987,
+     "l15": 4937,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 3"
+    }
+   ],
+   "receiver": {
+    "name": "Trần Văn Lộc",
+    "title": "Thủ kho",
+    "phone": "0903 412 588",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-11-23T09:30:00+07:00",
+   "serverReceivedAt": "2026-11-23T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-23T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-23T09:30:00+07:00",
+     "by": "u-tx127",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-440",
+   "no": "PGN-2611-00440",
+   "releaseId": "r-440",
+   "customerId": "c6",
+   "locationId": "c6-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-25T08:55:00+07:00",
+   "finishedAt": "2026-11-25T09:30:00+07:00",
+   "gps": {
+    "distanceM": 40,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC4401",
+     "actual": "NC4401",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC4402",
+     "actual": "NC4402",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 3,
+     "expected": "NC4403",
+     "actual": "NC4403",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-do",
+     "liters": 6980,
+     "tempC": 29.5,
+     "density15": 845,
+     "vcf": 0.9878,
+     "l15": 6895,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-do",
+     "liters": 6003,
+     "tempC": 30,
+     "density15": 845,
+     "vcf": 0.9874,
+     "l15": 5927,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 2"
+    },
+    {
+     "no": 3,
+     "productId": "p-do",
+     "liters": 2001,
+     "tempC": 30.5,
+     "density15": 845,
+     "vcf": 0.987,
+     "l15": 1975,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn 3"
+    }
+   ],
+   "receiver": {
+    "name": "Nguyễn Hữu Tài",
+    "title": "Thủ kho",
+    "phone": "0913 640 118",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho.jpg",
+    "phieu.jpg"
+   ],
+   "deviceSignedAt": "2026-11-25T09:30:00+07:00",
+   "serverReceivedAt": "2026-11-25T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-25T06:55:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-25T09:30:00+07:00",
+     "by": "u-tx127",
+     "to": "Đã xác nhận",
+     "from": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-446",
+   "no": "PGN-2611-00446",
+   "releaseId": "r-446",
+   "customerId": "c2",
+   "locationId": "c2-l1",
+   "status": "Khách khiếu nại",
+   "arrivedAt": "2026-11-26T08:22:00+07:00",
+   "finishedAt": "2026-11-26T08:41:00+07:00",
+   "gps": {
+    "distanceM": 35,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC4461",
+     "actual": "NC4461",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-e5",
+     "liters": 5991,
+     "tempC": 29,
+     "density15": 745,
+     "vcf": 0.9829,
+     "l15": 5889,
+     "method": "Barem bồn khách",
+     "customerTank": "Bồn ngầm số 2"
+    }
+   ],
+   "receiver": {
+    "name": "Võ Thị Hạnh",
+    "title": "Cửa hàng trưởng",
+    "phone": "0918 225 774",
+    "signed": true
+   },
+   "opinion": "Có khiếu nại",
+   "complaint": {
+    "type": "Số lượng",
+    "note": "Barem bồn của cửa hàng chỉ tăng khoảng 5.900 L15, thiếu ~50 lít so với phiếu xuất",
+    "claimedL15": 5839
+   },
+   "photos": [
+    "barem-truoc.jpg",
+    "barem-sau.jpg",
+    "niem-chi-1.jpg"
+   ],
+   "deviceSignedAt": "2026-11-26T08:41:00+07:00",
+   "serverReceivedAt": "2026-11-26T08:41:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-26T06:52:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-26T08:41:00+07:00",
+     "by": "u-tx131",
+     "to": "Khách khiếu nại",
+     "from": "Chờ giao",
+     "note": "Khách khiếu nại số lượng"
+    }
+   ]
+  },
+  {
+   "id": "g-447",
+   "no": "PGN-2611-00447",
+   "releaseId": "r-447",
+   "customerId": "c1",
+   "locationId": "c1-l1",
+   "status": "Đã xác nhận",
+   "arrivedAt": "2026-11-26T07:48:00+07:00",
+   "finishedAt": "2026-11-26T08:10:00+07:00",
+   "gps": {
+    "distanceM": 62,
+    "flagged": false
+   },
+   "seals": [
+    {
+     "no": 1,
+     "expected": "NC4471",
+     "actual": "NC4471",
+     "intact": true,
+     "photo": true
+    },
+    {
+     "no": 2,
+     "expected": "NC4472",
+     "actual": "NC4472",
+     "intact": true,
+     "photo": true
+    }
+   ],
+   "readings": [
+    {
+     "no": 1,
+     "productId": "p-ron95",
+     "liters": 5953,
+     "tempC": 28,
+     "density15": 742,
+     "vcf": 0.9841,
+     "l15": 5858,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn ngầm số 1"
+    },
+    {
+     "no": 2,
+     "productId": "p-ron95",
+     "liters": 4172,
+     "tempC": 28,
+     "density15": 742,
+     "vcf": 0.9841,
+     "l15": 4106,
+     "method": "Đồng hồ xe",
+     "customerTank": "Bồn ngầm số 1"
+    }
+   ],
+   "receiver": {
+    "name": "Trần Văn Lộc",
+    "title": "Thủ kho đại lý",
+    "phone": "0903 412 588",
+    "signed": true
+   },
+   "opinion": "Đồng ý",
+   "photos": [
+    "dong-ho-sau.jpg"
+   ],
+   "deviceSignedAt": "2026-11-26T08:10:00+07:00",
+   "serverReceivedAt": "2026-11-26T08:25:00+07:00",
+   "clockSkewFlag": false,
+   "history": [
+    {
+     "at": "2026-11-26T05:52:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    },
+    {
+     "at": "2026-11-26T08:10:00+07:00",
+     "by": "u-tx152",
+     "to": "Đã ký – chờ đồng bộ",
+     "from": "Chờ giao",
+     "note": "Mất sóng tại điểm giao"
+    },
+    {
+     "at": "2026-11-26T08:25:00+07:00",
+     "by": "system",
+     "to": "Đã xác nhận",
+     "from": "Đã ký – chờ đồng bộ",
+     "note": "Đồng bộ thành công"
+    }
+   ]
+  },
+  {
+   "id": "g-448",
+   "no": "PGN-2611-00448",
+   "releaseId": "r-448",
+   "customerId": "c3",
+   "locationId": "c3-l1",
+   "status": "Chờ giao",
+   "history": [
+    {
+     "at": "2026-11-26T07:48:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    }
+   ]
+  },
+  {
+   "id": "g-449",
+   "no": "PGN-2611-00449",
+   "releaseId": "r-449",
+   "customerId": "c6",
+   "locationId": "c6-l1",
+   "status": "Chờ giao",
+   "history": [
+    {
+     "at": "2026-11-26T07:48:00+07:00",
+     "by": "system",
+     "to": "Chờ giao"
+    }
+   ]
+  }
+ ],
+ "lossReports": [
+  {
+   "id": "lr-447",
+   "no": "BBHH-2611-00012",
+   "kind": "Hao hụt",
+   "deliveryId": "g-447",
+   "releaseId": "r-447",
+   "openedAt": "2026-11-26T08:25:00+07:00",
+   "reason": "Hao hụt vận chuyển 0,50% vượt định mức 0,30%",
+   "exportL15": 10014,
+   "deliverL15": 9964,
+   "normPct": 0.3,
+   "status": "Mở",
+   "history": [
+    {
+     "at": "2026-11-26T08:25:00+07:00",
+     "by": "system",
+     "to": "Mở",
+     "note": "Tự mở khi PGN xác nhận (GN-R2)"
+    }
+   ]
+  },
+  {
+   "id": "lr-446",
+   "no": "BBKN-2611-00004",
+   "kind": "Khiếu nại số lượng",
+   "deliveryId": "g-446",
+   "releaseId": "r-446",
+   "openedAt": "2026-11-26T08:41:00+07:00",
+   "reason": "Khách khiếu nại thiếu ~50 lít theo barem bồn",
+   "exportL15": 5901,
+   "deliverL15": 5889,
+   "normPct": 0.3,
+   "status": "Mở",
+   "history": [
+    {
+     "at": "2026-11-26T08:41:00+07:00",
+     "by": "system",
+     "to": "Mở",
+     "note": "Khách chọn \"Có khiếu nại số lượng\" trên PGN"
+    }
+   ]
+  }
+ ],
+ "invoices": [
+  {
+   "id": "i-0001055",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001055",
+   "cqtCode": "M1-26-0001055-A7F70",
+   "customerId": "c5",
+   "orderId": "o-70",
+   "deliveryIds": [
+    "g-301"
+   ],
+   "date": "2026-09-25T10:30:00+07:00",
+   "dueDate": "2026-10-10T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-do",
+     "qty": 5920,
+     "priceInclVat": 19440,
+     "unitPrice": 17672.73,
+     "amount": 104622562,
+     "vatRate": 0.1,
+     "vat": 10462238
+    }
+   ],
+   "total": 115084800,
+   "paid": 24000000,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-09-25T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-09-25T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-09-25T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-09-25T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-09-25T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001102",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001102",
+   "cqtCode": "M1-26-0001102-A7F85",
+   "customerId": "c2",
+   "orderId": "o-85",
+   "deliveryIds": [
+    "g-351"
+   ],
+   "date": "2026-10-22T10:30:00+07:00",
+   "dueDate": "2026-11-06T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-e5",
+     "qty": 13735,
+     "priceInclVat": 19790,
+     "unitPrice": 17990.91,
+     "amount": 247105149,
+     "vatRate": 0.1,
+     "vat": 24710501
+    }
+   ],
+   "total": 271815650,
+   "paid": 100000000,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-10-22T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-10-22T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-10-22T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-10-22T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-10-22T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001160",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001160",
+   "cqtCode": "M1-26-0001160-A7F90",
+   "customerId": "c3",
+   "orderId": "o-90",
+   "deliveryIds": [
+    "g-372"
+   ],
+   "date": "2026-10-29T10:30:00+07:00",
+   "dueDate": "2026-11-28T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-do",
+     "qty": 9274,
+     "priceInclVat": 19370,
+     "unitPrice": 17609.09,
+     "amount": 163306701,
+     "vatRate": 0.1,
+     "vat": 16330679
+    }
+   ],
+   "total": 179637380,
+   "paid": 0,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-10-29T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-10-29T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-10-29T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-10-29T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-10-29T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001198",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001198",
+   "cqtCode": "M1-26-0001198-A7F98",
+   "customerId": "c1",
+   "orderId": "o-98",
+   "deliveryIds": [
+    "g-405"
+   ],
+   "date": "2026-11-14T10:30:00+07:00",
+   "dueDate": "2026-11-29T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-ron95",
+     "qty": 19614,
+     "priceInclVat": 20770,
+     "unitPrice": 18881.82,
+     "amount": 370348017,
+     "vatRate": 0.1,
+     "vat": 37034763
+    }
+   ],
+   "total": 407382780,
+   "paid": 0,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-11-14T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-14T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-14T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-14T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-11-14T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001187",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001187",
+   "cqtCode": "M1-26-0001187-A7F100",
+   "customerId": "c2",
+   "orderId": "o-100",
+   "deliveryIds": [
+    "g-398"
+   ],
+   "date": "2026-11-12T10:30:00+07:00",
+   "dueDate": "2026-11-27T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-e5",
+     "qty": 9811,
+     "priceInclVat": 19970,
+     "unitPrice": 18154.55,
+     "amount": 178114290,
+     "vatRate": 0.1,
+     "vat": 17811380
+    }
+   ],
+   "total": 195925670,
+   "paid": 0,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-11-12T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-12T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-12T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-12T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-11-12T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001141",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001141",
+   "cqtCode": "M1-26-0001141-A7F101",
+   "customerId": "c3",
+   "orderId": "o-101",
+   "deliveryIds": [
+    "g-381"
+   ],
+   "date": "2026-11-05T10:30:00+07:00",
+   "dueDate": "2026-12-05T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-do",
+     "qty": 10852,
+     "priceInclVat": 19370,
+     "unitPrice": 17609.09,
+     "amount": 191093845,
+     "vatRate": 0.1,
+     "vat": 19109395
+    }
+   ],
+   "total": 210203240,
+   "paid": 0,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-11-05T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-05T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-05T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-05T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-11-05T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001145",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001145",
+   "cqtCode": "M1-26-0001145-A7F105",
+   "customerId": "c3",
+   "orderId": "o-105",
+   "deliveryIds": [
+    "g-383"
+   ],
+   "date": "2026-11-06T10:30:00+07:00",
+   "dueDate": "2026-12-06T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-do",
+     "qty": 7893,
+     "priceInclVat": 19370,
+     "unitPrice": 17609.09,
+     "amount": 138988547,
+     "vatRate": 0.1,
+     "vat": 13898863
+    }
+   ],
+   "total": 152887410,
+   "paid": 152887410,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-11-06T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-06T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-06T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-06T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-11-06T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001170",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001170",
+   "cqtCode": "M1-26-0001170-A7F106",
+   "customerId": "c6",
+   "orderId": "o-106",
+   "deliveryIds": [
+    "g-392"
+   ],
+   "date": "2026-11-10T10:30:00+07:00",
+   "dueDate": "2026-12-10T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-do",
+     "qty": 21697,
+     "priceInclVat": 19210,
+     "unitPrice": 17463.64,
+     "amount": 378908597,
+     "vatRate": 0.1,
+     "vat": 37890773
+    }
+   ],
+   "total": 416799370,
+   "paid": 0,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-11-10T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-10T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-10T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-10T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-11-10T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001212",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001212",
+   "cqtCode": "M1-26-0001212-A7F107",
+   "customerId": "c3",
+   "orderId": "o-107",
+   "deliveryIds": [
+    "g-414"
+   ],
+   "date": "2026-11-16T10:30:00+07:00",
+   "dueDate": "2026-12-16T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-do",
+     "qty": 12331,
+     "priceInclVat": 19260,
+     "unitPrice": 17509.09,
+     "amount": 215904589,
+     "vatRate": 0.1,
+     "vat": 21590471
+    }
+   ],
+   "total": 237495060,
+   "paid": 0,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-11-16T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-16T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-16T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-16T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-11-16T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-0001234",
+   "template": "1",
+   "symbol": "C26TXD",
+   "number": "0001234",
+   "cqtCode": "M1-26-0001234-A7F108",
+   "customerId": "c1",
+   "orderId": "o-108",
+   "deliveryIds": [
+    "g-431"
+   ],
+   "date": "2026-11-23T10:30:00+07:00",
+   "dueDate": "2026-12-08T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-do",
+     "qty": 17754,
+     "priceInclVat": 19140,
+     "unitPrice": 17400,
+     "amount": 308919600,
+     "vatRate": 0.1,
+     "vat": 30891960
+    }
+   ],
+   "total": 339811560,
+   "paid": 0,
+   "status": "Đã gửi khách",
+   "createdAt": "2026-11-23T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-23T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-23T10:25:00+07:00",
+     "by": "u-ha",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-23T10:26:00+07:00",
+     "by": "system",
+     "to": "Đã cấp mã",
+     "from": "Đã gửi CQT"
+    },
+    {
+     "at": "2026-11-23T10:30:00+07:00",
+     "by": "system",
+     "to": "Đã gửi khách",
+     "from": "Đã cấp mã"
+    }
+   ]
+  },
+  {
+   "id": "i-err-113",
+   "template": "1",
+   "symbol": "C26TXD",
+   "customerId": "c6",
+   "orderId": "o-113",
+   "deliveryIds": [
+    "g-440"
+   ],
+   "date": "2026-11-25T10:30:00+07:00",
+   "dueDate": "2026-12-25T10:30:00+07:00",
+   "lines": [
+    {
+     "productId": "p-do",
+     "qty": 14797,
+     "priceInclVat": 19040,
+     "unitPrice": 17309.09,
+     "amount": 256122605,
+     "vatRate": 0.1,
+     "vat": 25612275
+    }
+   ],
+   "total": 281734880,
+   "paid": 0,
+   "status": "Lỗi phát hành",
+   "createdAt": "2026-11-25T09:30:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-25T09:30:00+07:00",
+     "by": "system",
+     "to": "Nháp"
+    },
+    {
+     "at": "2026-11-25T09:31:00+07:00",
+     "by": "system",
+     "to": "Đã gửi CQT",
+     "from": "Nháp"
+    },
+    {
+     "at": "2026-11-25T09:32:00+07:00",
+     "by": "system",
+     "to": "Lỗi phát hành",
+     "from": "Đã gửi CQT",
+     "note": "Tự thử lại 3 lần không thành công"
+    }
+   ],
+   "retries": 3,
+   "error": "ERR_MST_20: Mã số thuế người mua không khớp dữ liệu cơ quan thuế (0312345678 – trạng thái \"Tạm ngừng kinh doanh có thời hạn\" cần xác minh)"
+  },
+  {
+   "id": "i-d447",
+   "template": "1",
+   "symbol": "C26TXD",
+   "customerId": "c1",
+   "orderId": "o-112",
+   "deliveryIds": [
+    "g-447"
+   ],
+   "date": "2026-11-26T08:10:00+07:00",
+   "dueDate": "2026-12-11T08:10:00+07:00",
+   "lines": [
+    {
+     "productId": "p-ron95",
+     "qty": 9964,
+     "priceInclVat": 20930,
+     "unitPrice": 19027.27,
+     "amount": 189587718,
+     "vatRate": 0.1,
+     "vat": 18958802
+    }
+   ],
+   "total": 208546520,
+   "paid": 0,
+   "status": "Nháp",
+   "createdAt": "2026-11-26T08:25:00+07:00",
+   "history": [
+    {
+     "at": "2026-11-26T08:25:00+07:00",
+     "by": "system",
+     "to": "Nháp",
+     "note": "Tự sinh từ PGN-2611-00447"
+    }
+   ]
+  }
+ ],
+ "bankTxns": [
+  {
+   "id": "bt-1",
+   "bankRef": "FT26330112233",
+   "at": "2026-11-26T08:46:00+07:00",
+   "amount": 339811560,
+   "fromAccount": "0071000123456",
+   "fromName": "CONG TY TNHH XANG DAU MINH PHAT",
+   "content": "TT HD 0001234 MINH PHAT",
+   "toAccount": "0071000888999",
+   "status": "Mới",
+   "allocations": []
+  },
+  {
+   "id": "bt-2",
+   "bankRef": "FT26330145566",
+   "at": "2026-11-26T09:02:00+07:00",
+   "amount": 500000000,
+   "fromAccount": "19034567890123",
+   "fromName": "CTY CP XAY DUNG HOA BINH DONG",
+   "content": "HBD THANH TOAN TIEN DAU T11",
+   "toAccount": "0071000888999",
+   "status": "Mới",
+   "allocations": []
+  },
+  {
+   "id": "bt-3",
+   "bankRef": "FT26330178899",
+   "at": "2026-11-26T09:10:00+07:00",
+   "amount": 188640000,
+   "fromAccount": "0421000987654",
+   "fromName": "CONG TY TNHH VAN TAI SAO NAM",
+   "content": "SAO NAM CK DH-2611-00122",
+   "toAccount": "0071000888999",
+   "status": "Mới",
+   "allocations": []
+  },
+  {
+   "id": "bt-4",
+   "bankRef": "FT26330101010",
+   "at": "2026-11-26T07:58:00+07:00",
+   "amount": 120000000,
+   "fromAccount": "0601234567",
+   "fromName": "NGUYEN THI HOA",
+   "content": "THANH TOAN TIEN HANG",
+   "toAccount": "0071000888999",
+   "status": "Chưa xác định",
+   "allocations": []
+  },
+  {
+   "id": "bt-5",
+   "bankRef": "IN26330000001",
+   "at": "2026-11-26T06:00:00+07:00",
+   "amount": 1245300,
+   "fromAccount": "VCB",
+   "fromName": "NGAN HANG TMCP NGOAI THUONG VN",
+   "content": "TRA LAI TIEN GUI KY HAN THANG 11",
+   "toAccount": "0071000888999",
+   "status": "Chưa xác định",
+   "allocations": []
+  },
+  {
+   "id": "bt-6",
+   "bankRef": "FT26329054321",
+   "at": "2026-11-25T15:20:00+07:00",
+   "amount": 100000000,
+   "fromAccount": "0181003456789",
+   "fromName": "CUA HANG XANG DAU PHU LOI",
+   "content": "PHU LOI TT 0001102",
+   "toAccount": "0071000888999",
+   "status": "Đã hạch toán",
+   "matchRule": 1,
+   "customerId": "c2",
+   "allocations": [
+    {
+     "invoiceId": "i-0001102",
+     "amount": 100000000
+    }
+   ],
+   "confirmedBy": "system"
+  },
+  {
+   "id": "bt-7",
+   "bankRef": "FT26328077777",
+   "at": "2026-11-24T10:12:00+07:00",
+   "amount": 152887410,
+   "fromAccount": "19034567890123",
+   "fromName": "CTY CP XAY DUNG HOA BINH DONG",
+   "content": "HBD TT HOA DON 0001145",
+   "toAccount": "0071000888999",
+   "status": "Đã hạch toán",
+   "matchRule": 1,
+   "customerId": "c3",
+   "allocations": [
+    {
+     "invoiceId": "i-0001145",
+     "amount": 152887410
+    }
+   ],
+   "confirmedBy": "system"
+  },
+  {
+   "id": "bt-8",
+   "bankRef": "FT26327012345",
+   "at": "2026-11-23T14:40:00+07:00",
+   "amount": 24000000,
+   "fromAccount": "0051000777123",
+   "fromName": "PHAN VAN QUY",
+   "content": "HTX THONG NHAT 0305678901 TRA NO",
+   "toAccount": "0071000888999",
+   "status": "Đã hạch toán",
+   "matchRule": 4,
+   "customerId": "c5",
+   "allocations": [
+    {
+     "invoiceId": "i-0001055",
+     "amount": 24000000
+    }
+   ],
+   "confirmedBy": "u-lan"
+  }
+ ],
+ "receipts": [],
+ "dunning": [
+  {
+   "id": "dn1",
+   "customerId": "c2",
+   "invoiceId": "i-0001102",
+   "at": "2026-11-20T09:00:00+07:00",
+   "by": "system",
+   "channel": "Tự động",
+   "result": "Gửi nhắc nợ quá hạn 1 ngày qua Zalo"
+  },
+  {
+   "id": "dn2",
+   "customerId": "c2",
+   "invoiceId": "i-0001102",
+   "at": "2026-11-25T14:00:00+07:00",
+   "by": "u-bich",
+   "channel": "Gọi điện",
+   "result": "Khách hẹn trả 100 tr hôm nay, phần còn lại cuối tuần",
+   "promiseDate": "2026-11-28T00:00:00+07:00"
+  },
+  {
+   "id": "dn3",
+   "customerId": "c5",
+   "invoiceId": "i-0001055",
+   "at": "2026-11-23T10:00:00+07:00",
+   "by": "u-bich",
+   "channel": "Gặp trực tiếp",
+   "result": "Khách đề nghị đối chiếu lại công nợ tháng 9",
+   "promiseDate": "2026-11-30T00:00:00+07:00"
+  }
+ ],
+ "journal": [
+  {
+   "id": "j1",
+   "at": "2026-11-26T05:52:00+07:00",
+   "event": "LXK Đã xuất kho",
+   "docNo": "LXK-KHO1-2611-00447",
+   "debit": "157",
+   "credit": "156 (KHO1)",
+   "amount": 184457880
+  },
+  {
+   "id": "j2",
+   "at": "2026-11-26T08:25:00+07:00",
+   "event": "PGN Đã xác nhận",
+   "docNo": "PGN-2611-00447",
+   "debit": "632",
+   "credit": "157",
+   "amount": 183536880
+  },
+  {
+   "id": "j3",
+   "at": "2026-11-26T08:25:00+07:00",
+   "event": "Hao hụt trong định mức",
+   "docNo": "PGN-2611-00447",
+   "debit": "632",
+   "credit": "157",
+   "amount": 552600
+  },
+  {
+   "id": "j4",
+   "at": "2026-11-26T07:48:00+07:00",
+   "event": "LXK Đã xuất kho",
+   "docNo": "LXK-KHO1-2611-00448",
+   "debit": "157",
+   "credit": "156 (KHO1)",
+   "amount": 100640460
+  },
+  {
+   "id": "j5",
+   "at": "2026-11-26T07:48:00+07:00",
+   "event": "LXK Đã xuất kho",
+   "docNo": "LXK-KHO1-2611-00449",
+   "debit": "157",
+   "credit": "156 (KHO1)",
+   "amount": 201280920
+  }
+ ],
+ "notifications": [
+  {
+   "id": "n1",
+   "at": "2026-11-26T09:05:00+07:00",
+   "to": [
+    "u-tx127"
+   ],
+   "title": "Có lệnh mới",
+   "body": "CX-2611-00077 · Kho Nhà Bè 12:30 → Minh Phát (RON 95 11.000 L, DO 7.000 L)",
+   "link": "/trips/t-77",
+   "kind": "info"
+  },
+  {
+   "id": "n2",
+   "at": "2026-11-26T09:02:00+07:00",
+   "to": [
+    "TPKD"
+   ],
+   "title": "Đơn chờ duyệt",
+   "body": "DH-2611-00120 · Minh Phát · vượt hạn mức ~4,8%",
+   "link": "/approvals",
+   "kind": "warn"
+  },
+  {
+   "id": "n3",
+   "at": "2026-11-26T08:50:00+07:00",
+   "to": [
+    "TPKD",
+    "GD"
+   ],
+   "title": "Đơn chờ duyệt",
+   "body": "DH-2611-00119 · Phú Lợi · vượt hạn mức + nợ quá hạn 20 ngày",
+   "link": "/approvals",
+   "kind": "warn"
+  },
+  {
+   "id": "n4",
+   "at": "2026-11-26T08:41:00+07:00",
+   "to": [
+    "NVKD",
+    "DIEUDO",
+    "TPKD"
+   ],
+   "title": "Khách khiếu nại số lượng",
+   "body": "PGN-2611-00446 · Phú Lợi · thiếu ~50 lít theo barem",
+   "link": "/claims",
+   "kind": "danger"
+  },
+  {
+   "id": "n5",
+   "at": "2026-11-26T08:25:00+07:00",
+   "to": [
+    "THUKHO",
+    "DIEUDO",
+    "GD"
+   ],
+   "title": "Hao hụt vượt định mức",
+   "body": "PGN-2611-00447 · Minh Phát · 0,50% > 0,30%",
+   "link": "/claims",
+   "kind": "danger"
+  },
+  {
+   "id": "n6",
+   "at": "2026-11-26T08:25:00+07:00",
+   "to": [
+    "KTBH"
+   ],
+   "title": "HĐ nháp chờ phát hành",
+   "body": "Từ PGN-2611-00447 · Minh Phát",
+   "link": "/invoices",
+   "kind": "info"
+  },
+  {
+   "id": "n7",
+   "at": "2026-11-25T09:32:00+07:00",
+   "to": [
+    "KTBH"
+   ],
+   "title": "Hóa đơn phát hành lỗi",
+   "body": "DH-2611-00113 · Thép Việt Long · ERR_MST_20",
+   "link": "/invoices",
+   "kind": "danger"
+  },
+  {
+   "id": "n8",
+   "at": "2026-11-25T16:30:00+07:00",
+   "to": [
+    "u-tx127"
+   ],
+   "title": "Có lệnh mới",
+   "body": "CX-2611-00076 · Kho Nhà Bè 07:00 → 2 điểm giao (DO 18.000 L)",
+   "link": "/trips/t-76",
+   "kind": "info",
+   "read": true
+  }
+ ],
+ "seq": {
+  "BG": 14,
+  "DH": 123,
+  "LXKKHO1": 452,
+  "LXKKHO2": 215,
+  "CX": 77,
+  "PGN": 452,
+  "PT": 34,
+  "BBHH": 12,
+  "BBKN": 4,
+  "HD": 1240
+ },
+ "appliedPeriod": "KG-2611-03"
+}
