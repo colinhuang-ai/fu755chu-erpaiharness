@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đặc tả luồng bán buôn</title>
+<meta name="description" content="SPEC-BH-10 – Đặc tả chi tiết quy trình bán buôn xăng dầu: báo giá → đơn hàng → lệnh xuất kho → giao hàng → hóa đơn → thu tiền.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6f3; --surface:#ffffff; --surface-2:#f0f0ec; --text:#1c1f23; --muted:#5b616a; --border:#e0e0da;
+  --accent:#0e6b5a; --accent-soft:#e3f2ee; --edge:#5b616a; --lane:#f3f3ef; --lane-2:#fafaf8;
+  --gray-bg:#ececea; --gray-fg:#4a4f56;
+  --amber-bg:#fdf1d8; --amber-fg:#8a5a00;
+  --blue-bg:#e2edfb; --blue-fg:#1d4f91;
+  --green-bg:#def3e4; --green-fg:#1c6b36;
+  --red-bg:#fbe3e1; --red-fg:#a12a22;
+  --violet-bg:#ece6fa; --violet-fg:#5a3aa0;
+  --code-bg:#f2f2ee;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121416; --surface:#1a1d20; --surface-2:#22262a; --text:#e6e8ea; --muted:#9aa1a9; --border:#2e3338;
+    --accent:#4fbfa6; --accent-soft:#16302b; --edge:#9aa1a9; --lane:#1d2124; --lane-2:#181b1e;
+    --gray-bg:#2b2f33; --gray-fg:#c4c9cf;
+    --amber-bg:#3a2e12; --amber-fg:#f2c56b;
+    --blue-bg:#16294a; --blue-fg:#8fb8f2;
+    --green-bg:#15301f; --green-fg:#86d39e;
+    --red-bg:#3d1916; --red-fg:#f19a92;
+    --violet-bg:#2a2142; --violet-fg:#bda7f2;
+    --code-bg:#22262a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121416; --surface:#1a1d20; --surface-2:#22262a; --text:#e6e8ea; --muted:#9aa1a9; --border:#2e3338;
+  --accent:#4fbfa6; --accent-soft:#16302b; --edge:#9aa1a9; --lane:#1d2124; --lane-2:#181b1e;
+  --gray-bg:#2b2f33; --gray-fg:#c4c9cf;
+  --amber-bg:#3a2e12; --amber-fg:#f2c56b;
+  --blue-bg:#16294a; --blue-fg:#8fb8f2;
+  --green-bg:#15301f; --green-fg:#86d39e;
+  --red-bg:#3d1916; --red-fg:#f19a92;
+  --violet-bg:#2a2142; --violet-fg:#bda7f2;
+  --code-bg:#22262a;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:16px}
+body{margin:0; background:var(--bg); color:var(--text); font:15px/1.6 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+h1,h2,h3,h4{line-height:1.3; margin:0}
+h1{font-size:28px; font-weight:700; letter-spacing:-.01em}
+h2{font-size:22px; font-weight:700; margin:48px 0 12px; padding-top:8px; border-top:1px solid var(--border)}
+h3{font-size:17px; font-weight:600; margin:28px 0 10px}
+h4{font-size:15px; font-weight:600; margin:20px 0 8px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px; padding-left:22px}
+li{margin:3px 0}
+code,.mono{font-family:ui-monospace, "Cascadia Code", Consolas, monospace; font-size:.9em; background:var(--code-bg); padding:1px 5px; border-radius:4px}
+
+.layout{display:grid; grid-template-columns:260px minmax(0,1fr); gap:40px; max-width:1240px; margin:0 auto; padding:32px 24px 80px}
+nav.toc{position:sticky; top:16px; align-self:start; max-height:calc(100vh - 32px); overflow:auto; font-size:13.5px; padding-right:6px}
+nav.toc .toc-title{font-weight:600; color:var(--muted); text-transform:uppercase; font-size:11.5px; letter-spacing:.06em; margin:0 0 8px}
+nav.toc ol{list-style:none; padding:0; margin:0}
+nav.toc li{margin:0}
+nav.toc a{display:block; padding:5px 10px; border-left:2px solid transparent; color:var(--muted); text-decoration:none; border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text); background:var(--surface-2)}
+nav.toc a.active{color:var(--accent); border-left-color:var(--accent); background:var(--accent-soft); font-weight:500}
+nav.toc ol ol a{padding-left:22px; font-size:13px}
+main{min-width:0; max-width:940px}
+
+.doc-head{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px}
+.eyebrow{font-size:12px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px}
+.lede{color:var(--muted); font-size:16px; margin:10px 0 18px}
+.meta{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 24px; font-size:14px}
+.meta div span{display:block; color:var(--muted); font-size:12px}
+
+.note{background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:8px; padding:12px 16px; margin:14px 0; font-size:14.5px}
+.note.warn{border-left-color:var(--amber-fg)}
+.formula{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 18px; margin:12px 0; font-size:14.5px}
+.formula .eq{font-family:ui-monospace, Consolas, monospace; font-size:13.5px; line-height:1.8; white-space:pre-wrap}
+.prop{display:inline-block; font-size:11px; font-weight:600; padding:0 6px; border-radius:4px; background:var(--amber-bg); color:var(--amber-fg); vertical-align:1px; margin-left:3px; white-space:nowrap}
+.rule-id{font-family:ui-monospace, Consolas, monospace; font-size:12.5px; font-weight:600; color:var(--accent); white-space:nowrap}
+.br{font-family:ui-monospace, Consolas, monospace; font-size:12px; color:var(--muted); white-space:nowrap}
+
+.tw{overflow-x:auto; margin:10px 0 16px; border:1px solid var(--border); border-radius:8px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:14px}
+th,td{text-align:left; vertical-align:top; padding:8px 12px; border-bottom:1px solid var(--border)}
+th{background:var(--surface-2); font-weight:600; font-size:13px; white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.c, th.c{text-align:center}
+.raci td.c{font-weight:600; font-size:13px}
+.raci td:first-child{min-width:170px}
+
+.st{display:inline-block; padding:1px 9px; border-radius:999px; font-size:12.5px; font-weight:500; white-space:nowrap; line-height:1.7}
+.st.gray{background:var(--gray-bg); color:var(--gray-fg)}
+.st.amber{background:var(--amber-bg); color:var(--amber-fg)}
+.st.blue{background:var(--blue-bg); color:var(--blue-fg)}
+.st.green{background:var(--green-bg); color:var(--green-fg)}
+.st.red{background:var(--red-bg); color:var(--red-fg)}
+.st.violet{background:var(--violet-bg); color:var(--violet-fg)}
+.flow{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 6px}
+.flow .arr{color:var(--muted); font-size:13px}
+.flow-side{font-size:13.5px; color:var(--muted); margin:2px 0 12px}
+.flow-side .st{margin:2px 2px}
+
+.steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin:14px 0}
+.step{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; font-size:14px}
+.step .n{display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--accent); color:var(--surface); font-weight:700; font-size:13px; margin-right:8px}
+.step h4{display:flex; align-items:center; margin:0 0 8px}
+.step dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px}
+.step dt{color:var(--muted); font-size:12.5px}
+.step dd{margin:0}
+
+.diagram{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; overflow-x:auto; margin:14px 0}
+.diagram svg{display:block; width:100%; min-width:780px; height:auto}
+svg .lane{fill:var(--lane)} svg .lane2{fill:var(--lane-2)}
+svg .lane-label{fill:var(--text); font-size:13px; font-weight:600}
+svg .lane-sub{fill:var(--muted); font-size:11.5px}
+svg .divider{stroke:var(--border); stroke-width:1}
+svg .box{fill:var(--surface); stroke:var(--accent); stroke-width:1.5}
+svg .box.dash{stroke:var(--amber-fg); stroke-dasharray:5 4}
+svg .box.ext{stroke:var(--edge); stroke-dasharray:2 3}
+svg .t1{fill:var(--text); font-size:13.5px; font-weight:600}
+svg .t2{fill:var(--muted); font-size:11.5px}
+svg .edge{stroke:var(--edge); stroke-width:1.4; fill:none}
+svg .edge.dash{stroke-dasharray:5 4}
+svg .ah{fill:var(--edge)}
+svg .badge{fill:var(--accent)} svg .badge-t{fill:var(--surface); font-size:11.5px; font-weight:700}
+svg .elabel{fill:var(--muted); font-size:11px}
+.legend{font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:8px}
+
+details.toc-mobile{display:none}
+.theme-btn{position:fixed; right:16px; bottom:16px; width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; font-size:18px; box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+@media (max-width: 1000px){
+  .layout{grid-template-columns:minmax(0,1fr); padding:16px 16px 72px; gap:0}
+  nav.toc{display:none}
+  details.toc-mobile{display:block; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin:14px 0 0; font-size:14px}
+  details.toc-mobile summary{cursor:pointer; font-weight:600; min-height:28px}
+  details.toc-mobile ol{margin:8px 0 0; padding-left:20px}
+  details.toc-mobile a{display:inline-block; padding:4px 0}
+  h1{font-size:23px}
+  h2{font-size:20px}
+  .doc-head{padding:18px}
+}
+@media print{
+  nav.toc, details.toc-mobile, .theme-btn{display:none}
+  .layout{display:block; padding:0}
+  body{background:#fff}
+  h2{break-after:avoid}
+  .tw, .diagram, .step{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Mục lục">
+  <p class="toc-title">Mục lục</p>
+  <ol>
+    <li><a href="#muc-tieu">1. Mục tiêu &amp; phạm vi</a></li>
+    <li><a href="#vai-tro">2. Vai trò &amp; trách nhiệm</a></li>
+    <li><a href="#tong-quan">3. Tổng quan luồng</a></li>
+    <li><a href="#quy-tac">4. Quy tắc dùng chung</a></li>
+    <li><a href="#b1">5. Bước 1 – Báo giá</a></li>
+    <li><a href="#b2">6. Bước 2 – Đơn hàng</a></li>
+    <li><a href="#b3">7. Bước 3 – Lệnh xuất kho</a></li>
+    <li><a href="#b4">8. Bước 4 – Giao hàng</a></li>
+    <li><a href="#b5">9. Bước 5 – Hóa đơn</a></li>
+    <li><a href="#b6">10. Bước 6 – Thu tiền</a></li>
+    <li><a href="#ngoai-le">11. Ngoại lệ</a></li>
+    <li><a href="#but-toan">12. Bút toán tự động</a></li>
+    <li><a href="#thong-bao">13. Thông báo</a></li>
+    <li><a href="#phan-quyen">14. Phân quyền</a></li>
+    <li><a href="#man-hinh">15. Danh sách màn hình</a></li>
+    <li><a href="#nghiem-thu">16. Tiêu chí nghiệm thu</a></li>
+    <li><a href="#cau-hoi">17. Câu hỏi mở</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="doc-head">
+  <div class="eyebrow">SPEC-BH-10 · Module Bán hàng</div>
+  <h1>Đặc tả luồng bán buôn: báo giá → thu tiền</h1>
+  <p class="lede">Đặc tả chi tiết yêu cầu <span class="mono">BR-BH-10</span>: quy trình báo giá → đơn hàng → lệnh xuất kho → giao hàng → hóa đơn → thu tiền. Mỗi bước có chứng từ, trạng thái, người chịu trách nhiệm, quy tắc chặn và điểm nối sang kế toán.</p>
+  <div class="meta">
+    <div><span>Phiên bản</span>0.1 – bản nháp để rà soát</div>
+    <div><span>Ngày</span>29/11/2026</div>
+    <div><span>Nguồn</span>BRD ERP xăng dầu v0.3, mục 4.2</div>
+    <div><span>Người rà soát</span>Trưởng phòng KD, Kế toán trưởng, Giám đốc</div>
+  </div>
+</header>
+
+<details class="toc-mobile">
+  <summary>Mục lục</summary>
+  <ol>
+    <li><a href="#muc-tieu">Mục tiêu &amp; phạm vi</a></li>
+    <li><a href="#vai-tro">Vai trò &amp; trách nhiệm</a></li>
+    <li><a href="#tong-quan">Tổng quan luồng</a></li>
+    <li><a href="#quy-tac">Quy tắc dùng chung</a></li>
+    <li><a href="#b1">Bước 1 – Báo giá</a></li>
+    <li><a href="#b2">Bước 2 – Đơn hàng</a></li>
+    <li><a href="#b3">Bước 3 – Lệnh xuất kho</a></li>
+    <li><a href="#b4">Bước 4 – Giao hàng</a></li>
+    <li><a href="#b5">Bước 5 – Hóa đơn</a></li>
+    <li><a href="#b6">Bước 6 – Thu tiền</a></li>
+    <li><a href="#ngoai-le">Ngoại lệ</a></li>
+    <li><a href="#but-toan">Bút toán tự động</a></li>
+    <li><a href="#thong-bao">Thông báo</a></li>
+    <li><a href="#phan-quyen">Phân quyền</a></li>
+    <li><a href="#man-hinh">Danh sách màn hình</a></li>
+    <li><a href="#nghiem-thu">Tiêu chí nghiệm thu</a></li>
+    <li><a href="#cau-hoi">Câu hỏi mở</a></li>
+  </ol>
+</details>
+
+<div class="note">
+  <strong>Quy ước.</strong> Nhãn <span class="prop">đề xuất</span> đánh dấu con số hoặc cách làm giả định để thảo luận, ban giám đốc chốt lại (danh sách ở <a href="#cau-hoi">mục 17</a>). Mã quy tắc dạng <span class="rule-id">DH-R3</span> dùng để tham chiếu trong thiết kế và kiểm thử. Màu trạng thái:
+  <span class="st gray">nháp / chờ</span> <span class="st amber">chờ duyệt / cần xử lý</span> <span class="st blue">đang thực hiện</span> <span class="st green">hoàn tất</span> <span class="st red">từ chối / hủy / lỗi</span> <span class="st violet">tạm giữ</span>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="muc-tieu">1. Mục tiêu và phạm vi</h2>
+
+<h3>1.1 Mục tiêu</h3>
+<ul>
+  <li>Mỗi đơn bán buôn đi hết sáu bước trên <strong>một chuỗi chứng từ nối với nhau</strong>. Từ một đơn hàng xem được ngay lệnh xuất, chuyến xe, phiếu giao nhận, hóa đơn và tiền đã thu.</li>
+  <li>Tại mọi thời điểm, mỗi chứng từ có <strong>một trạng thái và một người đang chịu trách nhiệm</strong>. Quá thời hạn xử lý thì hệ thống nhắc người đó và báo lên cấp trên.</li>
+  <li>Chặn đúng chỗ: không bán sai giá kỳ điều hành, không giao cho khách vượt hạn mức hoặc nợ quá hạn khi chưa có người có thẩm quyền duyệt, không gán chuyến cho xe hoặc tài xế hết hạn giấy tờ.</li>
+  <li>Kế toán không nhập lại chứng từ. Xuất kho, giao hàng, hóa đơn, thu tiền đều tự sinh bút toán.</li>
+</ul>
+
+<h3>1.2 Phạm vi</h3>
+<div class="tw"><table>
+  <tr><th>Trong phạm vi</th><th>Ngoài phạm vi của tài liệu này (đặc tả riêng)</th></tr>
+  <tr>
+    <td>
+      <ul style="margin:0">
+        <li>Báo giá, đơn hàng bán buôn cho đại lý, cửa hàng của khách, khách công nghiệp</li>
+        <li>Kiểm tra hạn mức công nợ, nợ quá hạn, chiết khấu; luồng duyệt</li>
+        <li>Lệnh xuất kho, chuyến xe bồn, xuất kho, niêm chì</li>
+        <li>Giao hàng, phiếu giao nhận, sai lệch số lượng</li>
+        <li>Hóa đơn điện tử cho đơn bán buôn, điều chỉnh / thay thế</li>
+        <li>Thu tiền chuyển khoản, tiền mặt, tự khớp sao kê, phân bổ vào hóa đơn</li>
+        <li>Khách tự chở nhận tại kho</li>
+      </ul>
+    </td>
+    <td>
+      <ul style="margin:0">
+        <li>Thiết lập bảng giá kỳ điều hành, chính sách chiết khấu (BR-BH-02, 03)</li>
+        <li>Quản lý hợp đồng nguyên tắc (BR-BH-12); ở đây chỉ dùng dữ liệu hợp đồng</li>
+        <li>Hồ sơ khách hàng, báo cáo tuổi nợ (BR-BH-30, 31)</li>
+        <li>Nhập hàng từ nhà cung cấp, điều chuyển kho, đo bể (BR-BH-41, 44)</li>
+        <li>Tạm ứng, quyết toán chi phí chuyến (BR-TC-60 đến 70)</li>
+        <li>Bù trừ công nợ (BR-TC-12), khấu trừ lương do hao hụt (BR-NS-43)</li>
+      </ul>
+    </td>
+  </tr>
+</table></div>
+
+<h3>1.3 Yêu cầu BRD được cụ thể hóa</h3>
+<div class="tw"><table>
+  <tr><th>Mã BRD</th><th>Nội dung tóm tắt</th><th>Mục trong tài liệu</th></tr>
+  <tr><td class="br">BR-BH-10</td><td>Sáu bước, mỗi bước có trạng thái và người chịu trách nhiệm</td><td>3, 4.5, 5–10</td></tr>
+  <tr><td class="br">BR-BH-02, 03</td><td>Giá theo kỳ điều hành, chiết khấu theo khách</td><td>4.1, 5</td></tr>
+  <tr><td class="br">BR-BH-04, 05</td><td>Duyệt chiết khấu vượt ngưỡng; cảnh báo bán dưới giá vốn</td><td>4.4, 5</td></tr>
+  <tr><td class="br">BR-BH-11</td><td>Chặn đơn vượt hạn mức hoặc có nợ quá hạn, chuyển duyệt</td><td>4.3, 4.4, 6</td></tr>
+  <tr><td class="br">BR-BH-12</td><td>Công thức giá, kỳ hạn thanh toán, % thực hiện hợp đồng</td><td>4.1, 6</td></tr>
+  <tr><td class="br">BR-BH-13</td><td>Một đơn giao nhiều chuyến, từ nhiều kho</td><td>3.2, 7</td></tr>
+  <tr><td class="br">BR-BH-14</td><td>Phiếu giao nhận: lít thực tế, nhiệt độ, tỷ trọng, L15, niêm chì, ảnh, chữ ký</td><td>8</td></tr>
+  <tr><td class="br">BR-BH-15</td><td>Trả hàng, điều chỉnh sai lệch kèm hóa đơn điều chỉnh</td><td>9, 11</td></tr>
+  <tr><td class="br">BR-BH-16</td><td>Báo giá, đơn hàng, xem công nợ trên điện thoại</td><td>5, 6, 15</td></tr>
+  <tr><td class="br">BR-BH-17</td><td>Khách tự chở nhận tại kho</td><td>7, 8</td></tr>
+  <tr><td class="br">BR-BH-42, 43</td><td>Gán xe, tài xế, ngăn; hao hụt vận chuyển</td><td>7, 8</td></tr>
+  <tr><td class="br">BR-TC-03, 20, 30</td><td>Bút toán tự động; tự khớp sao kê; hóa đơn điện tử</td><td>9, 10, 12</td></tr>
+  <tr><td class="br">BR-NS-51, BR-TC-50</td><td>Chặn gán chuyến khi chứng chỉ tài xế hoặc giấy tờ xe hết hạn</td><td>7</td></tr>
+  <tr><td class="br">BR-UX-04, 05</td><td>Thông báo đẩy; xác nhận giao hàng khi mất mạng</td><td>8, 13</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="vai-tro">2. Vai trò và trách nhiệm (RACI)</h2>
+<p>R = thực hiện, A = chịu trách nhiệm cuối cùng (mỗi bước đúng một người A), C = được hỏi ý kiến, I = được thông báo.</p>
+<div class="tw"><table class="raci">
+  <tr><th>Bước</th><th class="c">NV kinh doanh</th><th class="c">TP kinh doanh</th><th class="c">Giám đốc</th><th class="c">Điều độ</th><th class="c">Thủ kho</th><th class="c">Tài xế</th><th class="c">KT bán hàng</th><th class="c">KT công nợ</th><th class="c">Khách</th></tr>
+  <tr><td>1. Báo giá</td><td class="c">A/R</td><td class="c">C (duyệt CK)</td><td class="c">C (duyệt CK)</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">I</td></tr>
+  <tr><td>2. Đơn hàng</td><td class="c">A/R</td><td class="c">C (duyệt)</td><td class="c">C (duyệt)</td><td class="c">I</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">C</td><td class="c">I</td></tr>
+  <tr><td>3. Lệnh xuất kho, chuyến</td><td class="c">I</td><td class="c">–</td><td class="c">–</td><td class="c">A/R</td><td class="c">R (xuất)</td><td class="c">R (nhận lệnh)</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+  <tr><td>4. Giao hàng, PGN</td><td class="c">I</td><td class="c">–</td><td class="c">I (vượt định mức)</td><td class="c">A</td><td class="c">C</td><td class="c">R</td><td class="c">I</td><td class="c">–</td><td class="c">R (ký)</td></tr>
+  <tr><td>5. Hóa đơn</td><td class="c">I</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">A/R</td><td class="c">I</td><td class="c">I</td></tr>
+  <tr><td>6. Thu tiền</td><td class="c">R (nhắc nợ)</td><td class="c">I</td><td class="c">I (quá hạn)</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">A/R</td><td class="c">R (trả)</td></tr>
+</table></div>
+<div class="note">Thu tiền có hai người làm nhưng chỉ một người A: <strong>kế toán công nợ</strong> chịu trách nhiệm ghi nhận và khớp đúng tiền. <strong>NV kinh doanh phụ trách khách</strong> chịu chỉ tiêu thu hồi nợ (KPI, BR-NS-40) nhưng không ghi nhận tiền.</div>
+
+<!-- ============================================================ -->
+<h2 id="tong-quan">3. Tổng quan luồng</h2>
+
+<div class="diagram" role="img" aria-label="Sơ đồ luồng bán buôn theo làn vai trò">
+<svg viewBox="0 0 1140 560" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, system-ui, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <!-- lanes -->
+  <rect class="lane"  x="0" y="0"   width="1140" height="100"/>
+  <rect class="lane2" x="0" y="100" width="1140" height="100"/>
+  <rect class="lane"  x="0" y="200" width="1140" height="100"/>
+  <rect class="lane2" x="0" y="300" width="1140" height="100"/>
+  <rect class="lane"  x="0" y="400" width="1140" height="100"/>
+  <rect class="lane2" x="0" y="500" width="1140" height="60"/>
+  <line class="divider" x1="120" y1="0" x2="120" y2="560"/>
+  <text class="lane-label" x="12" y="46">Kinh doanh</text><text class="lane-sub" x="12" y="63">NV kinh doanh</text>
+  <text class="lane-label" x="12" y="146">Duyệt</text><text class="lane-sub" x="12" y="163">TP KD · GĐ</text>
+  <text class="lane-label" x="12" y="246">Kho &amp; điều độ</text><text class="lane-sub" x="12" y="263">điều độ · thủ kho</text>
+  <text class="lane-label" x="12" y="346">Giao nhận</text><text class="lane-sub" x="12" y="363">tài xế · khách</text>
+  <text class="lane-label" x="12" y="446">Kế toán</text><text class="lane-sub" x="12" y="463">BH · công nợ</text>
+
+  <!-- edges -->
+  <line class="edge" x1="270" y1="50" x2="298" y2="50" marker-end="url(#ah)"/>
+  <line class="edge dash" x1="200" y1="77" x2="200" y2="123" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <line class="edge dash" x1="370" y1="77" x2="370" y2="123" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text class="elabel" x="378" y="104">vi phạm</text>
+  <path class="edge" d="M440,50 H540 V223" marker-end="url(#ah)"/>
+  <text class="elabel" x="458" y="42">đã duyệt</text>
+  <line class="edge" x1="610" y1="250" x2="638" y2="250" marker-end="url(#ah)"/>
+  <path class="edge" d="M780,250 H880 V323" marker-end="url(#ah)"/>
+  <text class="elabel" x="796" y="242">đã xuất kho</text>
+  <line class="edge" x1="880" y1="377" x2="880" y2="423" marker-end="url(#ah)"/>
+  <text class="elabel" x="888" y="404">đã xác nhận</text>
+  <line class="edge" x1="950" y1="450" x2="978" y2="450" marker-end="url(#ah)"/>
+  <line class="edge" x1="1050" y1="377" x2="1050" y2="423" marker-end="url(#ah)"/>
+  <line class="edge dash" x1="1050" y1="77" x2="1050" y2="323" marker-end="url(#ah)"/>
+  <text class="elabel" x="1058" y="200">đến hạn</text>
+  <path class="edge dash" d="M880,477 V520 H1050 V477" marker-end="url(#ah)"/>
+  <text class="elabel" x="900" y="540">giải phóng hạn mức khi thu đủ</text>
+
+  <!-- nodes -->
+  <g><rect class="box" x="130" y="25" width="140" height="50" rx="8"/><circle class="badge" cx="130" cy="25" r="11"/><text class="badge-t" x="130" y="29" text-anchor="middle">1</text>
+     <text class="t1" x="200" y="47" text-anchor="middle">Báo giá</text><text class="t2" x="200" y="63" text-anchor="middle">lập · gửi khách</text></g>
+  <g><rect class="box dash" x="130" y="125" width="140" height="50" rx="8"/>
+     <text class="t1" x="200" y="147" text-anchor="middle">Duyệt chiết khấu</text><text class="t2" x="200" y="163" text-anchor="middle">khi vượt ngưỡng</text></g>
+  <g><rect class="box" x="300" y="25" width="140" height="50" rx="8"/><circle class="badge" cx="300" cy="25" r="11"/><text class="badge-t" x="300" y="29" text-anchor="middle">2</text>
+     <text class="t1" x="370" y="47" text-anchor="middle">Đơn hàng</text><text class="t2" x="370" y="63" text-anchor="middle">kiểm tra hạn mức</text></g>
+  <g><rect class="box dash" x="300" y="125" width="140" height="50" rx="8"/>
+     <text class="t1" x="370" y="147" text-anchor="middle">Duyệt ngoại lệ</text><text class="t2" x="370" y="163" text-anchor="middle">hạn mức · nợ · giá</text></g>
+  <g><rect class="box" x="470" y="225" width="140" height="50" rx="8"/><circle class="badge" cx="470" cy="225" r="11"/><text class="badge-t" x="470" y="229" text-anchor="middle">3</text>
+     <text class="t1" x="540" y="247" text-anchor="middle">Lệnh xuất kho</text><text class="t2" x="540" y="263" text-anchor="middle">gán xe · tài xế · ngăn</text></g>
+  <g><rect class="box" x="640" y="225" width="140" height="50" rx="8"/>
+     <text class="t1" x="710" y="247" text-anchor="middle">Xuất kho</text><text class="t2" x="710" y="263" text-anchor="middle">đo · L15 · niêm chì</text></g>
+  <g><rect class="box" x="810" y="325" width="140" height="50" rx="8"/><circle class="badge" cx="810" cy="325" r="11"/><text class="badge-t" x="810" y="329" text-anchor="middle">4</text>
+     <text class="t1" x="880" y="347" text-anchor="middle">Giao hàng</text><text class="t2" x="880" y="363" text-anchor="middle">khách ký PGN</text></g>
+  <g><rect class="box" x="810" y="425" width="140" height="50" rx="8"/><circle class="badge" cx="810" cy="425" r="11"/><text class="badge-t" x="810" y="429" text-anchor="middle">5</text>
+     <text class="t1" x="880" y="447" text-anchor="middle">Hóa đơn điện tử</text><text class="t2" x="880" y="463" text-anchor="middle">cấp mã · ghi công nợ</text></g>
+  <g><rect class="box ext" x="980" y="325" width="140" height="50" rx="8"/>
+     <text class="t1" x="1050" y="347" text-anchor="middle">Khách thanh toán</text><text class="t2" x="1050" y="363" text-anchor="middle">chuyển khoản · tiền mặt</text></g>
+  <g><rect class="box" x="980" y="425" width="140" height="50" rx="8"/><circle class="badge" cx="980" cy="425" r="11"/><text class="badge-t" x="980" y="429" text-anchor="middle">6</text>
+     <text class="t1" x="1050" y="447" text-anchor="middle">Thu tiền</text><text class="t2" x="1050" y="463" text-anchor="middle">khớp sao kê · phân bổ</text></g>
+  <g><rect class="box dash" x="980" y="25" width="140" height="50" rx="8"/>
+     <text class="t1" x="1050" y="47" text-anchor="middle">Nhắc nợ</text><text class="t2" x="1050" y="63" text-anchor="middle">NV KD phụ trách</text></g>
+</svg>
+</div>
+<div class="legend"><span>Khung liền: bước chính</span><span>Khung nét đứt: chỉ xảy ra khi có điều kiện</span><span>Khung chấm: việc của khách</span></div>
+
+<h3>3.1 Sáu bước tóm tắt</h3>
+<div class="steps">
+  <div class="step"><h4><span class="n">1</span>Báo giá</h4><dl>
+    <dt>Chứng từ</dt><dd>Báo giá (BG)</dd>
+    <dt>Chịu trách nhiệm</dt><dd>NV kinh doanh</dd>
+    <dt>Kết thúc khi</dt><dd><span class="st green">Đã chốt</span> khách đồng ý</dd>
+    <dt>Bắt buộc?</dt><dd>Không với khách có hợp đồng nguyên tắc</dd></dl></div>
+  <div class="step"><h4><span class="n">2</span>Đơn hàng</h4><dl>
+    <dt>Chứng từ</dt><dd>Đơn bán hàng (DH)</dd>
+    <dt>Chịu trách nhiệm</dt><dd>NV kinh doanh</dd>
+    <dt>Kết thúc khi</dt><dd><span class="st green">Đã duyệt</span> (tự động hoặc người duyệt)</dd>
+    <dt>Chặn</dt><dd>Hạn mức, nợ quá hạn, chiết khấu, giá dưới vốn</dd></dl></div>
+  <div class="step"><h4><span class="n">3</span>Lệnh xuất kho</h4><dl>
+    <dt>Chứng từ</dt><dd>Lệnh xuất kho (LXK), Chuyến xe (CX)</dd>
+    <dt>Chịu trách nhiệm</dt><dd>Điều độ; thủ kho khi xuất</dd>
+    <dt>Kết thúc khi</dt><dd><span class="st blue">Đã xuất kho</span>, niêm chì xong</dd>
+    <dt>Chặn</dt><dd>Tồn kho, giấy tờ xe, chứng chỉ tài xế</dd></dl></div>
+  <div class="step"><h4><span class="n">4</span>Giao hàng</h4><dl>
+    <dt>Chứng từ</dt><dd>Phiếu giao nhận (PGN)</dd>
+    <dt>Chịu trách nhiệm</dt><dd>Tài xế làm; điều độ chịu trách nhiệm</dd>
+    <dt>Kết thúc khi</dt><dd><span class="st green">Đã xác nhận</span> khách ký</dd>
+    <dt>Chặn</dt><dd>Khách khiếu nại số lượng</dd></dl></div>
+  <div class="step"><h4><span class="n">5</span>Hóa đơn</h4><dl>
+    <dt>Chứng từ</dt><dd>Hóa đơn GTGT điện tử (HĐ)</dd>
+    <dt>Chịu trách nhiệm</dt><dd>KT bán hàng</dd>
+    <dt>Kết thúc khi</dt><dd><span class="st green">Đã cấp mã</span>, gửi khách, ghi nợ</dd>
+    <dt>Hạn</dt><dd>Trong ngày giao hàng</dd></dl></div>
+  <div class="step"><h4><span class="n">6</span>Thu tiền</h4><dl>
+    <dt>Chứng từ</dt><dd>Giao dịch ngân hàng, phiếu thu (PT)</dd>
+    <dt>Chịu trách nhiệm</dt><dd>KT công nợ; NV KD nhắc nợ</dd>
+    <dt>Kết thúc khi</dt><dd>HĐ <span class="st green">Đã thu đủ</span></dd>
+    <dt>Tự động</dt><dd>Khớp sao kê, phân bổ, giải phóng hạn mức</dd></dl></div>
+</div>
+
+<h3 id="quan-he">3.2 Quan hệ giữa các chứng từ</h3>
+<div class="tw"><table>
+  <tr><th>Từ</th><th>Đến</th><th>Quan hệ</th><th>Ghi chú</th></tr>
+  <tr><td>Hợp đồng nguyên tắc</td><td>Báo giá / Đơn hàng</td><td>1 → nhiều</td><td>Đơn kế thừa công thức giá, kỳ hạn thanh toán; cập nhật % thực hiện</td></tr>
+  <tr><td>Báo giá</td><td>Đơn hàng</td><td>1 → 0..nhiều</td><td>Trong thời hạn hiệu lực; tổng số lượng các đơn không vượt số lượng báo giá cộng dung sai</td></tr>
+  <tr><td>Đơn hàng</td><td>Lệnh xuất kho</td><td>1 → nhiều</td><td>Nhiều chuyến, nhiều kho, nhiều điểm giao (BR-BH-13)</td></tr>
+  <tr><td>Chuyến xe</td><td>Lệnh xuất kho</td><td>1 → nhiều</td><td>Một xe chở nhiều LXK cùng kho xuất (có thể khác khách); mỗi dòng LXK gán vào ngăn</td></tr>
+  <tr><td>Lệnh xuất kho</td><td>Phiếu giao nhận</td><td>1 → 1</td><td>Tự sinh khi LXK chuyển <span class="st blue">Đã xuất kho</span></td></tr>
+  <tr><td>Phiếu giao nhận</td><td>Hóa đơn</td><td>1 → 1 <span class="prop">đề xuất</span></td><td>Tùy chọn gộp nhiều PGN cùng khách trong ngày vào một HĐ (câu hỏi Q5)</td></tr>
+  <tr><td>Hóa đơn</td><td>Hóa đơn điều chỉnh / thay thế</td><td>1 → 0..nhiều</td><td>Luôn liên kết HĐ gốc, không xóa</td></tr>
+  <tr><td>Giao dịch thu tiền</td><td>Hóa đơn</td><td>nhiều ↔ nhiều</td><td>Qua bảng phân bổ: một lần chuyển trả nhiều HĐ; một HĐ trả nhiều lần</td></tr>
+</table></div>
+
+<h3 id="trang-thai-don">3.3 Trạng thái tổng hợp trên đơn hàng</h3>
+<p>Đơn hàng có <strong>một trạng thái xử lý chính</strong> (mục 6.4) và <strong>ba chỉ số tiến độ</strong> do hệ thống tự tính từ chứng từ con. Nhờ vậy NV kinh doanh và giám đốc nhìn một dòng là biết đơn đang kẹt ở đâu.</p>
+<div class="tw"><table>
+  <tr><th>Chỉ số</th><th>Giá trị</th><th>Cách tính</th></tr>
+  <tr><td>Giao hàng</td><td><span class="st gray">Chưa giao</span> <span class="st blue">Giao một phần</span> <span class="st green">Đã giao đủ</span></td><td>Tổng số lượng trên PGN đã xác nhận so với số lượng đặt, theo dung sai (4.2)</td></tr>
+  <tr><td>Hóa đơn</td><td><span class="st gray">Chưa xuất</span> <span class="st blue">Xuất một phần</span> <span class="st green">Đã xuất đủ</span></td><td>Số lượng trên HĐ đã cấp mã (trừ điều chỉnh giảm) so với số lượng đã giao</td></tr>
+  <tr><td>Thanh toán</td><td><span class="st gray">Chưa thu</span> <span class="st blue">Thu một phần</span> <span class="st green">Đã thu đủ</span> <span class="st red">Có quá hạn</span></td><td>Tổng tiền đã phân bổ vào các HĐ của đơn so với tổng giá trị HĐ; "Có quá hạn" nếu bất kỳ HĐ nào quá ngày đến hạn còn số dư</td></tr>
+</table></div>
+<p>Màn hình chi tiết đơn có <strong>dòng thời gian</strong>: mỗi chứng từ con, trạng thái hiện tại, người đang giữ, đã ở trạng thái đó bao lâu, và lịch sử chuyển trạng thái (ai, lúc nào, lý do).</p>
+
+<!-- ============================================================ -->
+<h2 id="quy-tac">4. Quy tắc dùng chung</h2>
+
+<h3 id="gia">4.1 Giá và thời điểm chốt giá</h3>
+<div class="formula">
+  <div class="eq">Giá bán (đ/lít, đã gồm thuế) = Giá cơ sở kỳ điều hành theo vùng − Chiết khấu khách hàng ± Điều chỉnh tay (phải duyệt nếu vượt ngưỡng)</div>
+</div>
+<ul>
+  <li><span class="rule-id">GIA-R1</span> Giá cơ sở lấy tự động từ bảng giá kỳ điều hành đang hiệu lực (BR-BH-02), theo mặt hàng và vùng của địa điểm giao. Người dùng không sửa được giá cơ sở.</li>
+  <li><span class="rule-id">GIA-R2</span> Chiết khấu lấy theo thứ tự ưu tiên: công thức giá trên hợp đồng nguyên tắc → chính sách riêng của khách → chính sách nhóm khách / vùng → bậc sản lượng tháng (BR-BH-03). Hiển thị nguồn chiết khấu cho người dùng.</li>
+  <li><span class="rule-id">GIA-R3</span> Mỗi dòng báo giá, đơn hàng, hóa đơn lưu đủ: mã kỳ giá, giá cơ sở, chiết khấu, giá bán. Không lưu chỉ mỗi giá bán.</li>
+  <li><span class="rule-id">GIA-R4</span> <strong>Cơ sở chốt giá</strong> cấu hình trên hợp đồng hoặc hồ sơ khách:
+    <ul>
+      <li><strong>Theo thời điểm xuất kho</strong> <span class="prop">đề xuất mặc định</span>: giá trên báo giá và đơn là giá tạm tính. Giá chính thức là giá kỳ đang hiệu lực tại lúc LXK chuyển <span class="st blue">Đã xuất kho</span> (giờ máy chủ; nếu xác nhận khi mất mạng thì lấy giờ thiết bị, kiểm tra lệch giờ khi đồng bộ).</li>
+      <li><strong>Theo thời điểm duyệt đơn</strong>: giữ giá cho đơn đã duyệt nếu xuất kho trong vòng N giờ <span class="prop">đề xuất 24 giờ</span>; quá hạn thì tính lại.</li>
+    </ul>
+  </li>
+  <li><span class="rule-id">GIA-R5</span> Khi kỳ giá mới có hiệu lực, hệ thống chạy ngay:
+    <ol>
+      <li>Báo giá chưa chốt hết hiệu lực (mục 5).</li>
+      <li>Đơn đã duyệt mà chưa xuất (cơ sở theo thời điểm xuất kho) được tính lại giá tạm tính. Hệ thống báo NV kinh doanh. Nếu giá trị tăng làm vượt hạn mức, LXK chưa xuất chuyển <span class="st violet">Tạm giữ – công nợ</span>.</li>
+      <li>LXK đã xuất trước giờ hiệu lực giữ giá cũ.</li>
+    </ol>
+  </li>
+  <li><span class="rule-id">GIA-R6</span> Giá bán thấp hơn giá vốn bình quân hiện tại của kho xuất (BR-BH-05): cảnh báo đỏ, bắt buộc giám đốc duyệt <span class="prop">đề xuất</span>.</li>
+</ul>
+
+<h3 id="so-luong">4.2 Số lượng, đơn vị, dung sai</h3>
+<ul>
+  <li><span class="rule-id">SL-R1</span> Đơn vị bán: xăng, dầu DO, dầu hỏa tính theo lít; mazut theo kg; dầu nhờn theo chai/thùng (BR-BH-01).</li>
+  <li><span class="rule-id">SL-R2</span> <strong>Cơ sở tính tiền</strong> theo hợp đồng: lít quy đổi 15°C (L15) <span class="prop">đề xuất mặc định cho bán buôn</span> hoặc lít thực tế. Mọi chứng từ luôn lưu cả hai.</li>
+  <li><span class="rule-id">SL-R3</span> L15 = Lít thực tế × VCF. VCF tra theo nhiệt độ và tỷ trọng 15°C bằng bảng quy đổi chuẩn (ASTM D1250 / tiêu chuẩn Việt Nam tương đương). Hệ thống lưu giá trị VCF đã dùng để kiểm tra lại.</li>
+  <li><span class="rule-id">SL-R4</span> Dung sai giao so với số lượng dòng đơn: ±2% <span class="prop">đề xuất</span>.
+    <ul>
+      <li>Giao trong dung sai: dòng đơn coi như đủ.</li>
+      <li>Giao vượt quá dung sai: phải TP kinh doanh duyệt trước khi xuất kho.</li>
+      <li>Giao thiếu quá dung sai: dòng còn mở; NV kinh doanh chọn giao tiếp hoặc "Đóng thiếu".</li>
+    </ul>
+  </li>
+  <li><span class="rule-id">SL-R5</span> Số lượng ghi hóa đơn = số lượng khách xác nhận trên PGN, theo cơ sở tính tiền. Chênh lệch giữa số xuất kho và số giao là hao hụt vận chuyển, công ty chịu theo định mức (mục 8).</li>
+</ul>
+
+<h3 id="han-muc">4.3 Kiểm tra hạn mức công nợ và nợ quá hạn</h3>
+<div class="formula">
+  <div class="eq">Dư nợ dự kiến = Số dư phải thu (HĐ chưa thu)
+             + Giá trị đã giao, chưa xuất HĐ
+             + Giá trị đơn đã duyệt, chưa giao
+             + Giá trị đơn đang xét
+             − Tiền khách trả trước chưa phân bổ</div>
+</div>
+<p>Đơn <strong>vi phạm</strong> khi có ít nhất một điều kiện:</p>
+<ol>
+  <li>Dư nợ dự kiến lớn hơn hạn mức của khách.</li>
+  <li>Có hóa đơn quá hạn: ngày đến hạn cộng số ngày ân hạn <span class="prop">đề xuất 0 ngày</span> đã qua, và số dư còn lại lớn hơn ngưỡng bỏ qua <span class="prop">đề xuất 100.000 đ</span> (tránh chặn vì tiền lẻ làm tròn).</li>
+  <li>Khách đang bị đánh dấu <em>khóa bán</em> (do kế toán trưởng hoặc giám đốc đặt, có lý do).</li>
+</ol>
+<ul>
+  <li><span class="rule-id">HM-R1</span> Kiểm tra lần 1 khi NV kinh doanh gửi đơn. Không vi phạm thì đơn tự duyệt, không qua người.</li>
+  <li><span class="rule-id">HM-R2</span> Kiểm tra lần 2 khi điều độ phát LXK, trước khi gán xe (vì từ lúc duyệt đến lúc xuất có thể có hóa đơn mới quá hạn). Lần 2 chỉ chặn khi: phát sinh nợ quá hạn <em>mới</em> sau lúc duyệt, hoặc dư nợ vượt mức đã được người duyệt chấp thuận. Khi đó LXK chuyển <span class="st violet">Tạm giữ – công nợ</span>.</li>
+  <li><span class="rule-id">HM-R3</span> Khách có điều kiện <strong>trả trước</strong>: không xét hạn mức. LXK chỉ được phát khi tiền đã về đủ giá trị LXK, hoặc giám đốc duyệt ngoại lệ.</li>
+  <li><span class="rule-id">HM-R4</span> Người duyệt luôn thấy: hạn mức, dư nợ dự kiến, mức vượt (số tiền và %), danh sách HĐ quá hạn (số, ngày đến hạn, số dư, số ngày quá hạn), lịch sử thanh toán 3 tháng gần nhất.</li>
+  <li><span class="rule-id">HM-R5</span> Khi tiền được phân bổ vào hóa đơn (bước 6), hạn mức được giải phóng ngay. Các LXK đang tạm giữ được kiểm tra lại tự động.</li>
+</ul>
+
+<h3 id="duyet">4.4 Ma trận duyệt <span class="prop">đề xuất</span></h3>
+<div class="tw"><table>
+  <tr><th>Lý do cần duyệt</th><th>TP kinh doanh duyệt khi</th><th>Giám đốc duyệt khi</th></tr>
+  <tr><td>Chiết khấu vượt mức NV kinh doanh (BR-BH-04)</td><td>CK vượt mức NV, ≤ mức TP (ví dụ ≤ 300 đ/lít)</td><td>CK vượt mức TP</td></tr>
+  <tr><td>Vượt hạn mức công nợ</td><td>Vượt ≤ 10% hạn mức</td><td>Vượt &gt; 10% hạn mức</td></tr>
+  <tr><td>Có nợ quá hạn</td><td>Quá hạn ≤ 15 ngày (KT công nợ cho ý kiến)</td><td>Quá hạn &gt; 15 ngày, hoặc khách đang khóa bán</td></tr>
+  <tr><td>Giá bán dưới giá vốn bình quân</td><td>–</td><td>Mọi trường hợp</td></tr>
+  <tr><td>Giao vượt dung sai số lượng</td><td>Mọi trường hợp</td><td>–</td></tr>
+  <tr><td>Phát LXK khi khách trả trước chưa đủ tiền</td><td>–</td><td>Mọi trường hợp</td></tr>
+</table></div>
+<ul>
+  <li><span class="rule-id">DUY-R1</span> Một chứng từ có một yêu cầu duyệt duy nhất, gom mọi lý do vi phạm. Cấp duyệt cuối = cấp cao nhất mà các lý do yêu cầu.</li>
+  <li><span class="rule-id">DUY-R2</span> Duyệt tuần tự: TP kinh doanh duyệt trước rồi chuyển giám đốc nếu cần. Giám đốc duyệt thẳng được mà không chờ TP <span class="prop">đề xuất</span>.</li>
+  <li><span class="rule-id">DUY-R3</span> Người lập không tự duyệt chứng từ của mình. Nếu TP kinh doanh tự lập đơn, yêu cầu duyệt cấp TP chuyển lên giám đốc.</li>
+  <li><span class="rule-id">DUY-R4</span> Từ chối hoặc trả lại bắt buộc ghi lý do. Duyệt có thể kèm điều kiện (ví dụ "chỉ giao tối đa 20.000 lít"); điều kiện được lưu và kiểm tra khi lập LXK.</li>
+  <li><span class="rule-id">DUY-R5</span> Ủy quyền duyệt khi vắng mặt: có thời hạn, ghi nhật ký người được ủy quyền và người ủy quyền.</li>
+  <li><span class="rule-id">DUY-R6</span> Duyệt trên điện thoại bằng thông báo đẩy, xem đủ thông tin ở HM-R4 mà không phải mở máy tính.</li>
+</ul>
+
+<h3 id="sla">4.5 Người chịu trách nhiệm và thời hạn xử lý</h3>
+<p>Mọi chứng từ có trường <strong>Người chịu trách nhiệm hiện tại</strong>, tự đổi khi chuyển trạng thái theo bảng trạng thái ở mục 5–10. Hệ thống tính thời gian ở trạng thái hiện tại; quá thời hạn thì nhắc người đó, quá gấp đôi thời hạn thì báo cấp trên <span class="prop">đề xuất</span>.</p>
+<div class="tw"><table>
+  <tr><th>Điểm chờ</th><th>Người giữ</th><th>Thời hạn <span class="prop">đề xuất</span></th><th>Báo lên</th></tr>
+  <tr><td>Báo giá chờ duyệt</td><td>TP KD / Giám đốc</td><td>2 giờ làm việc</td><td>Giám đốc</td></tr>
+  <tr><td>Đơn chờ duyệt</td><td>TP KD / Giám đốc</td><td>30 phút trong giờ làm việc</td><td>Giám đốc</td></tr>
+  <tr><td>Đơn đã duyệt chưa có LXK</td><td>Điều độ</td><td>16:00 ngày trước ngày giao yêu cầu</td><td>TP KD</td></tr>
+  <tr><td>LXK chưa gán xe</td><td>Điều độ</td><td>2 giờ trước giờ xuất dự kiến</td><td>Trưởng kho</td></tr>
+  <tr><td>Tài xế chưa nhận lệnh</td><td>Tài xế</td><td>30 phút từ lúc gán</td><td>Điều độ</td></tr>
+  <tr><td>PGN chưa đồng bộ sau giờ giao dự kiến</td><td>Tài xế</td><td>2 giờ</td><td>Điều độ</td></tr>
+  <tr><td>Khiếu nại số lượng chưa xử lý</td><td>NV KD + Điều độ</td><td>1 ngày làm việc</td><td>TP KD</td></tr>
+  <tr><td>HĐ chưa phát hành sau khi PGN xác nhận</td><td>KT bán hàng</td><td>2 giờ, và trong ngày giao</td><td>Kế toán trưởng</td></tr>
+  <tr><td>HĐ phát hành lỗi</td><td>KT bán hàng</td><td>4 giờ làm việc</td><td>Kế toán trưởng</td></tr>
+  <tr><td>Giao dịch ngân hàng chưa khớp</td><td>KT công nợ</td><td>1 ngày làm việc</td><td>Kế toán trưởng</td></tr>
+</table></div>
+
+<h3 id="danh-so">4.6 Đánh số chứng từ</h3>
+<p>Tự động, không trùng, không sửa tay, không tái sử dụng số đã hủy. Mẫu <span class="prop">đề xuất</span>: <code>BG-2611-00012</code>, <code>DH-2611-00123</code>, <code>LXK-KHO1-2611-00456</code>, <code>CX-2611-00078</code>, <code>PGN-2611-00456</code>, <code>PT-2611-00034</code>. Số hóa đơn do nhà cung cấp hóa đơn điện tử cấp theo mẫu số, ký hiệu.</p>
+
+<h3 id="nhat-ky">4.7 Nhật ký, khóa sửa, đồng thời</h3>
+<ul>
+  <li><span class="rule-id">NK-R1</span> Mọi lần chuyển trạng thái ghi: ai, lúc nào, từ trạng thái nào, sang trạng thái nào, lý do, giá trị trước và sau. Không ai xóa được nhật ký.</li>
+  <li><span class="rule-id">NK-R2</span> Chứng từ bị khóa sửa từ các mốc: BG từ <span class="st blue">Đã gửi</span>; DH từ <span class="st blue">Đang thực hiện</span> (chỉ sửa được phần chưa lên lệnh, xem DH-R3); LXK từ <span class="st blue">Đã xuất kho</span>; PGN từ <span class="st green">Đã xác nhận</span>; HĐ từ <span class="st blue">Đã gửi CQT</span>.</li>
+  <li><span class="rule-id">NK-R3</span> Hai người cùng sửa một chứng từ: người lưu sau nhận thông báo dữ liệu đã thay đổi, phải tải lại. Không ghi đè im lặng.</li>
+  <li><span class="rule-id">NK-R4</span> Không ghi bút toán vào kỳ đã khóa sổ (BR-TC-04). Nghiệp vụ phát sinh sau khi khóa được ghi vào kỳ mở hiện tại, kèm tham chiếu chứng từ gốc.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="b1">5. Bước 1 – Báo giá</h2>
+<p><strong>Mục đích:</strong> gửi khách mức giá và điều kiện bán cho một hoặc nhiều mặt hàng, làm căn cứ tạo đơn. <strong>Khi nào cần:</strong> khách chưa có hợp đồng nguyên tắc, hoặc khách muốn giá khác công thức hợp đồng. Khách có hợp đồng nguyên tắc được tạo đơn thẳng, không qua báo giá.</p>
+
+<h3>5.1 Dữ liệu</h3>
+<div class="tw"><table>
+  <tr><th>Trường</th><th class="c">Bắt buộc</th><th>Mô tả, quy tắc</th></tr>
+  <tr><td>Số báo giá</td><td class="c">Tự động</td><td>Theo 4.6</td></tr>
+  <tr><td>Khách hàng</td><td class="c">✓</td><td>Chọn khách có sẵn, hoặc nhập khách tiềm năng (tên, MST, người liên hệ). Khách tiềm năng phải được hoàn thiện hồ sơ (BR-BH-30) trước khi chuyển thành đơn</td></tr>
+  <tr><td>Hợp đồng nguyên tắc</td><td class="c">–</td><td>Nếu có, kế thừa công thức giá, kỳ hạn thanh toán</td></tr>
+  <tr><td>NV kinh doanh phụ trách</td><td class="c">✓</td><td>Mặc định người tạo; TP KD đổi được</td></tr>
+  <tr><td>Ngày báo giá, hiệu lực đến</td><td class="c">✓</td><td>Hiệu lực đến mặc định là trước giờ hiệu lực kỳ giá kế tiếp (nếu đã biết) hoặc cuối ngày + 2 ngày <span class="prop">đề xuất</span></td></tr>
+  <tr><td>Hình thức nhận hàng</td><td class="c">✓</td><td>Giao tận nơi / Khách nhận tại kho (BR-BH-17)</td></tr>
+  <tr><td>Địa điểm giao, kho xuất dự kiến</td><td class="c">✓</td><td>Địa điểm quyết định vùng giá; kho xuất chỉ để tham khảo</td></tr>
+  <tr><td>Điều kiện thanh toán</td><td class="c">✓</td><td>Trả trước / Trả chậm N ngày (mặc định từ hồ sơ khách)</td></tr>
+  <tr><td>Dòng hàng</td><td class="c">✓</td><td>Mặt hàng, đơn vị, số lượng dự kiến, giá cơ sở (khóa), chiết khấu đ/lít, giá bán, thành tiền, thuế GTGT</td></tr>
+  <tr><td>Ghi chú, tệp đính kèm</td><td class="c">–</td><td>Hiển thị trên bản PDF gửi khách nếu chọn</td></tr>
+</table></div>
+
+<h3>5.2 Quy tắc</h3>
+<ul>
+  <li><span class="rule-id">BG-R1</span> Giá tự điền theo 4.1. NV kinh doanh chỉ sửa được chiết khấu và số lượng.</li>
+  <li><span class="rule-id">BG-R2</span> Chiết khấu vượt mức NV kinh doanh, hoặc giá dưới giá vốn: chuyển <span class="st amber">Chờ duyệt</span> theo 4.4. Chưa duyệt thì không xuất PDF, không gửi khách.</li>
+  <li><span class="rule-id">BG-R3</span> Tự hết hiệu lực khi đến "hiệu lực đến" hoặc khi kỳ giá mới có hiệu lực, tùy cái nào đến trước. Báo giá hết hiệu lực không tạo đơn được; dùng "Sao chép thành báo giá mới" để lấy giá mới.</li>
+  <li><span class="rule-id">BG-R4</span> Gửi khách: PDF qua email hoặc Zalo ngay từ hệ thống; lưu thời điểm gửi và kênh gửi.</li>
+  <li><span class="rule-id">BG-R5</span> Khách đồng ý: NV kinh doanh bấm "Khách chốt", hệ thống tạo đơn nháp kế thừa toàn bộ dòng và giá. Báo giá đã chốt vẫn tạo thêm đơn được trong thời hạn hiệu lực, cho đến khi hết số lượng báo giá.</li>
+  <li><span class="rule-id">BG-R6</span> Khách từ chối: bắt buộc chọn lý do (giá cao, đã mua nơi khác, chưa có nhu cầu, khác) để báo cáo tỷ lệ chốt.</li>
+</ul>
+
+<h3>5.3 Trạng thái</h3>
+<div class="flow"><span class="st gray">Nháp</span><span class="arr">→</span><span class="st amber">Chờ duyệt</span><span class="arr">→</span><span class="st blue">Đã duyệt</span><span class="arr">→</span><span class="st blue">Đã gửi</span><span class="arr">→</span><span class="st green">Đã chốt</span></div>
+<div class="flow-side">Trạng thái kết thúc khác: <span class="st red">Khách từ chối</span> <span class="st red">Hết hiệu lực</span> <span class="st red">Đã hủy</span></div>
+<div class="tw"><table>
+  <tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Người chịu trách nhiệm</th></tr>
+  <tr><td><span class="st gray">Nháp</span></td><td>Đang soạn, sửa tự do</td><td>NV kinh doanh</td></tr>
+  <tr><td><span class="st amber">Chờ duyệt</span></td><td>Chiết khấu vượt ngưỡng hoặc dưới giá vốn</td><td>TP KD / Giám đốc theo 4.4</td></tr>
+  <tr><td><span class="st blue">Đã duyệt</span></td><td>Được phép gửi khách (nếu không cần duyệt thì bỏ qua Chờ duyệt)</td><td>NV kinh doanh</td></tr>
+  <tr><td><span class="st blue">Đã gửi</span></td><td>Đã gửi khách, chờ phản hồi</td><td>NV kinh doanh</td></tr>
+  <tr><td><span class="st green">Đã chốt</span></td><td>Khách đồng ý, đã có ít nhất một đơn</td><td>NV kinh doanh</td></tr>
+  <tr><td><span class="st red">Khách từ chối</span> / <span class="st red">Hết hiệu lực</span> / <span class="st red">Đã hủy</span></td><td>Kết thúc, chỉ xem và sao chép</td><td>–</td></tr>
+</table></div>
+<div class="tw"><table>
+  <tr><th>Từ</th><th>Hành động</th><th>Sang</th><th>Ai</th><th>Điều kiện</th></tr>
+  <tr><td>Nháp</td><td>Gửi duyệt</td><td>Chờ duyệt</td><td>NV KD</td><td>Có lý do cần duyệt (BG-R2)</td></tr>
+  <tr><td>Nháp</td><td>Hoàn tất</td><td>Đã duyệt</td><td>NV KD</td><td>Không có lý do cần duyệt</td></tr>
+  <tr><td>Chờ duyệt</td><td>Duyệt</td><td>Đã duyệt</td><td>TP KD / GĐ</td><td>Đúng cấp theo 4.4</td></tr>
+  <tr><td>Chờ duyệt</td><td>Trả lại</td><td>Nháp</td><td>TP KD / GĐ</td><td>Bắt buộc lý do</td></tr>
+  <tr><td>Đã duyệt</td><td>Gửi khách</td><td>Đã gửi</td><td>NV KD</td><td>–</td></tr>
+  <tr><td>Đã gửi</td><td>Khách chốt</td><td>Đã chốt</td><td>NV KD</td><td>Còn hiệu lực; tạo đơn nháp</td></tr>
+  <tr><td>Đã gửi</td><td>Khách từ chối</td><td>Khách từ chối</td><td>NV KD</td><td>Bắt buộc lý do</td></tr>
+  <tr><td>Nháp … Đã chốt</td><td>Hết hạn / đổi kỳ giá</td><td>Hết hiệu lực</td><td>Hệ thống</td><td>BG-R3. Đã chốt chỉ ngừng tạo đơn mới, đơn đã tạo không ảnh hưởng</td></tr>
+  <tr><td>Nháp, Chờ duyệt, Đã duyệt</td><td>Hủy</td><td>Đã hủy</td><td>NV KD</td><td>Chưa gửi khách</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="b2">6. Bước 2 – Đơn hàng</h2>
+<p><strong>Mục đích:</strong> ghi nhận cam kết mua của khách: mặt hàng, số lượng, nơi giao, ngày giao, giá, điều kiện thanh toán. Đây là điểm kiểm soát rủi ro công nợ chính (BR-BH-11).</p>
+
+<h3>6.1 Dữ liệu</h3>
+<div class="tw"><table>
+  <tr><th>Trường</th><th class="c">Bắt buộc</th><th>Mô tả, quy tắc</th></tr>
+  <tr><td>Số đơn</td><td class="c">Tự động</td><td>Theo 4.6</td></tr>
+  <tr><td>Khách hàng</td><td class="c">✓</td><td>Phải có hồ sơ đầy đủ (MST, địa chỉ xuất HĐ). Ngay khi chọn khách, hiển thị: hạn mức, dư nợ, hạn mức còn lại, số HĐ quá hạn</td></tr>
+  <tr><td>Hợp đồng / Báo giá nguồn</td><td class="c">–</td><td>Kế thừa giá, kỳ hạn, cơ sở chốt giá, cơ sở tính tiền</td></tr>
+  <tr><td>NV kinh doanh phụ trách</td><td class="c">✓</td><td>Mặc định NV phụ trách khách</td></tr>
+  <tr><td>Ngày đặt; ngày giờ giao yêu cầu</td><td class="c">✓</td><td>Khung giờ giao (ví dụ 07:00–11:00); không được trước thời điểm hiện tại</td></tr>
+  <tr><td>Hình thức nhận hàng</td><td class="c">✓</td><td>Giao tận nơi / Nhận tại kho</td></tr>
+  <tr><td>Địa điểm giao</td><td class="c">✓ nếu giao</td><td>Chọn từ danh sách địa điểm của khách (có GPS); một đơn có thể nhiều địa điểm ở mức dòng</td></tr>
+  <tr><td>Người nhận tại khách</td><td class="c">✓ nếu giao</td><td>Tên, SĐT; điều độ và tài xế liên hệ</td></tr>
+  <tr><td>Kho xuất đề xuất</td><td class="c">–</td><td>Hệ thống gợi ý theo tồn khả dụng và khoảng cách; điều độ quyết định ở bước 3</td></tr>
+  <tr><td>Điều kiện thanh toán; cơ sở chốt giá; cơ sở tính tiền</td><td class="c">✓</td><td>Mặc định từ hợp đồng / hồ sơ khách; đổi phải duyệt TP KD</td></tr>
+  <tr><td>Dòng hàng</td><td class="c">✓</td><td>Mặt hàng, số lượng đặt, đơn vị, giá cơ sở, chiết khấu, giá bán tạm tính, thành tiền tạm tính</td></tr>
+  <tr><td>Số lượng đã lên lệnh / đã giao / đã HĐ</td><td class="c">Tự tính</td><td>Chỉ đọc, theo từng dòng</td></tr>
+  <tr><td>Ghi chú cho điều độ</td><td class="c">–</td><td>Ví dụ: đường cấm tải giờ cao điểm, bồn khách chỉ nhận 8.000 lít</td></tr>
+</table></div>
+
+<h3>6.2 Quy tắc</h3>
+<ul>
+  <li><span class="rule-id">DH-R1</span> Khi bấm Gửi, hệ thống kiểm tra hạn mức (4.3), chiết khấu (4.4), giá dưới vốn (GIA-R6) và cho NV kinh doanh xem kết quả trước khi xác nhận: "Trong hạn mức, đơn sẽ được duyệt tự động" hoặc danh sách lý do và cấp duyệt.</li>
+  <li><span class="rule-id">DH-R2</span> Không vi phạm: đơn chuyển thẳng <span class="st green">Đã duyệt</span> và báo điều độ.</li>
+  <li><span class="rule-id">DH-R3</span> Sửa đơn sau khi duyệt:
+    <ul>
+      <li>Giảm số lượng (không thấp hơn số đã lên lệnh), đổi ngày giao, sửa ghi chú: không phải duyệt lại.</li>
+      <li>Tăng số lượng, đổi chiết khấu, đổi khách, đổi điều kiện thanh toán: đơn quay lại kiểm tra như DH-R1.</li>
+    </ul>
+  </li>
+  <li><span class="rule-id">DH-R4</span> Một đơn có nhiều LXK (BR-BH-13). Tổng số lượng các LXK của một dòng không vượt số lượng đặt × (1 + dung sai).</li>
+  <li><span class="rule-id">DH-R5</span> Đóng đơn:
+    <ul>
+      <li>Tự chuyển <span class="st green">Đã giao đủ</span> khi mọi dòng giao trong dung sai.</li>
+      <li>NV kinh doanh có thể "Đóng thiếu" phần chưa giao, bắt buộc lý do.</li>
+      <li>Đơn đã duyệt mà quá ngày giao yêu cầu 3 ngày chưa có LXK <span class="prop">đề xuất</span>: nhắc NV kinh doanh đóng đơn hoặc dời ngày.</li>
+    </ul>
+  </li>
+  <li><span class="rule-id">DH-R6</span> Hủy đơn chỉ khi chưa có LXK nào từ <span class="st blue">Đang xuất</span> trở đi. Các LXK chưa xuất bị hủy theo, hệ thống báo điều độ và tài xế.</li>
+  <li><span class="rule-id">DH-R7</span> Số lượng giao được cộng vào % thực hiện hợp đồng nguyên tắc (BR-BH-12).</li>
+  <li><span class="rule-id">DH-R8</span> Tạo đơn trên điện thoại tối đa 3 màn hình: chọn khách (thấy ngay công nợ) → mặt hàng và số lượng → xác nhận (BR-BH-16). Có nút "Lặp lại đơn gần nhất".</li>
+  <li><span class="rule-id">DH-R9</span> Đơn trả trước: sau khi duyệt, hệ thống tạo đề nghị thanh toán gửi khách (số tiền, số tài khoản, nội dung chuyển khoản có mã đơn) để tự khớp ở bước 6.</li>
+</ul>
+
+<h3>6.3 Trạng thái</h3>
+<div class="flow"><span class="st gray">Nháp</span><span class="arr">→</span><span class="st amber">Chờ duyệt</span><span class="arr">→</span><span class="st green">Đã duyệt</span><span class="arr">→</span><span class="st blue">Đang thực hiện</span><span class="arr">→</span><span class="st green">Đã giao đủ</span><span class="arr">→</span><span class="st green">Hoàn tất</span></div>
+<div class="flow-side">Nhánh khác: <span class="st red">Bị trả lại</span> <span class="st violet">Tạm giữ</span> <span class="st gray">Đóng thiếu</span> <span class="st red">Đã hủy</span></div>
+<div class="tw"><table>
+  <tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Người chịu trách nhiệm</th></tr>
+  <tr><td><span class="st gray">Nháp</span></td><td>Đang soạn</td><td>NV kinh doanh</td></tr>
+  <tr><td><span class="st amber">Chờ duyệt</span></td><td>Có vi phạm, chờ người có thẩm quyền</td><td>TP KD / Giám đốc theo 4.4</td></tr>
+  <tr><td><span class="st red">Bị trả lại</span></td><td>Người duyệt từ chối hoặc yêu cầu sửa; xem lý do</td><td>NV kinh doanh</td></tr>
+  <tr><td><span class="st green">Đã duyệt</span></td><td>Được phép lên lệnh xuất</td><td>Điều độ</td></tr>
+  <tr><td><span class="st blue">Đang thực hiện</span></td><td>Đã có ít nhất một LXK, chưa giao đủ</td><td>Điều độ</td></tr>
+  <tr><td><span class="st violet">Tạm giữ</span></td><td>Bị chặn lại sau khi duyệt (HM-R2, đổi giá làm vượt hạn mức, khách bị khóa bán)</td><td>NV kinh doanh (xử lý với khách) và người duyệt</td></tr>
+  <tr><td><span class="st green">Đã giao đủ</span></td><td>Mọi dòng giao trong dung sai</td><td>KT bán hàng (HĐ), KT công nợ (thu tiền)</td></tr>
+  <tr><td><span class="st gray">Đóng thiếu</span></td><td>Phần chưa giao đã đóng; phần đã giao tiếp tục HĐ và thu tiền</td><td>KT bán hàng, KT công nợ</td></tr>
+  <tr><td><span class="st green">Hoàn tất</span></td><td>Đã giao đủ (hoặc đóng thiếu), đã xuất HĐ đủ, đã thu đủ</td><td>–</td></tr>
+  <tr><td><span class="st red">Đã hủy</span></td><td>Kết thúc, không có hàng xuất</td><td>–</td></tr>
+</table></div>
+<div class="tw"><table>
+  <tr><th>Từ</th><th>Hành động</th><th>Sang</th><th>Ai</th><th>Điều kiện</th></tr>
+  <tr><td>Nháp, Bị trả lại</td><td>Gửi</td><td>Đã duyệt</td><td>NV KD</td><td>Không vi phạm (DH-R2)</td></tr>
+  <tr><td>Nháp, Bị trả lại</td><td>Gửi</td><td>Chờ duyệt</td><td>NV KD</td><td>Có ít nhất một vi phạm</td></tr>
+  <tr><td>Chờ duyệt</td><td>Duyệt (có thể kèm điều kiện)</td><td>Đã duyệt</td><td>Người duyệt cấp cuối</td><td>DUY-R1 đến R4</td></tr>
+  <tr><td>Chờ duyệt</td><td>Từ chối / yêu cầu sửa</td><td>Bị trả lại</td><td>Người duyệt</td><td>Bắt buộc lý do</td></tr>
+  <tr><td>Đã duyệt</td><td>Tạo LXK đầu tiên</td><td>Đang thực hiện</td><td>Điều độ</td><td>–</td></tr>
+  <tr><td>Đã duyệt, Đang thực hiện</td><td>Chặn công nợ / khóa bán / đổi giá</td><td>Tạm giữ</td><td>Hệ thống</td><td>HM-R2, GIA-R5</td></tr>
+  <tr><td>Tạm giữ</td><td>Duyệt lại hoặc khách đã trả tiền</td><td>Trạng thái trước đó</td><td>Người duyệt / Hệ thống</td><td>HM-R5 tự kiểm tra lại khi có tiền về</td></tr>
+  <tr><td>Đang thực hiện</td><td>PGN cuối được xác nhận</td><td>Đã giao đủ</td><td>Hệ thống</td><td>Mọi dòng trong dung sai</td></tr>
+  <tr><td>Đã duyệt, Đang thực hiện</td><td>Đóng thiếu</td><td>Đóng thiếu</td><td>NV KD</td><td>Không còn LXK đang chạy; bắt buộc lý do</td></tr>
+  <tr><td>Đã giao đủ, Đóng thiếu</td><td>HĐ đủ và thu đủ</td><td>Hoàn tất</td><td>Hệ thống</td><td>–</td></tr>
+  <tr><td>Nháp … Đang thực hiện</td><td>Hủy</td><td>Đã hủy</td><td>NV KD (đã duyệt: cần TP KD đồng ý)</td><td>DH-R6</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="b3">7. Bước 3 – Lệnh xuất kho và chuyến xe</h2>
+<p><strong>Khái niệm:</strong></p>
+<ul>
+  <li><strong>Lệnh xuất kho (LXK)</strong> là lệnh cho một kho xuất hàng của một đơn đến một điểm giao, trong một lần giao.</li>
+  <li><strong>Chuyến xe (CX)</strong> gồm một xe bồn, một tài xế (có thể kèm phụ xe) và một hoặc nhiều LXK xuất cùng kho. Mỗi dòng LXK được gán vào một hoặc nhiều ngăn bồn.</li>
+  <li>Khách <strong>nhận tại kho</strong>: LXK không có chuyến xe công ty, thay bằng thông tin phương tiện của khách.</li>
+</ul>
+
+<h3>7.1 Dữ liệu</h3>
+<div class="tw"><table>
+  <tr><th>Trường</th><th class="c">Bắt buộc</th><th>Mô tả, quy tắc</th></tr>
+  <tr><td>Số LXK; đơn hàng; khách; điểm giao</td><td class="c">✓</td><td>Kế thừa từ đơn</td></tr>
+  <tr><td>Kho xuất</td><td class="c">✓</td><td>Điều độ chọn; hiển thị tồn khả dụng từng mặt hàng</td></tr>
+  <tr><td>Ngày giờ xuất dự kiến</td><td class="c">✓</td><td>Tính ngược từ giờ giao yêu cầu và thời gian chạy dự kiến</td></tr>
+  <tr><td>Dòng lệnh</td><td class="c">✓</td><td>Mặt hàng, số lượng lệnh, bể xuất (thủ kho có thể đổi bể cùng mặt hàng)</td></tr>
+  <tr><td>Chuyến, xe, ngăn, tài xế</td><td class="c">✓ nếu giao</td><td>Theo LX-R3, LX-R4</td></tr>
+  <tr><td>Phương tiện khách (nhận tại kho)</td><td class="c">✓ nếu nhận tại kho</td><td>Biển số, tên tài xế, CCCD, giấy phép vận chuyển hàng nguy hiểm, giấy giới thiệu của khách (BR-BH-17)</td></tr>
+  <tr><td>Số liệu thực xuất</td><td class="c">✓ khi xuất</td><td>Theo từng ngăn: chỉ số đồng hồ đầu/cuối, lít thực tế, nhiệt độ, tỷ trọng 15°C, VCF, L15, giờ xuất</td></tr>
+  <tr><td>Niêm chì</td><td class="c">✓ khi xuất</td><td>Số niêm chì từng ngăn và van xả (quét mã hoặc nhập tay), ảnh</td></tr>
+  <tr><td>Thủ kho xác nhận; tài xế xác nhận nhận hàng</td><td class="c">✓</td><td>Hai người ký trên thiết bị; không cùng một người</td></tr>
+</table></div>
+
+<h3>7.2 Quy tắc</h3>
+<ul>
+  <li><span class="rule-id">LX-R1</span> Tồn khả dụng = tồn sổ sách L15 của mặt hàng tại kho − số lượng đã giữ cho các LXK chưa xuất. Tồn khả dụng phải đủ cho số lượng lệnh. Thiếu thì điều độ chọn kho khác hoặc tách LXK sang nhiều kho.</li>
+  <li><span class="rule-id">LX-R2</span> Kiểm tra lại công nợ (HM-R2) và điều kiện duyệt (DUY-R4) khi phát lệnh. Vi phạm thì LXK chuyển <span class="st violet">Tạm giữ – công nợ</span>, không gán xe được.</li>
+  <li><span class="rule-id">LX-R3</span> Gán xe: tổng số lượng trong một ngăn không vượt dung tích ngăn theo giấy kiểm định; không trộn hai mặt hàng trong một ngăn; xe còn hạn đăng kiểm, kiểm định bồn, giấy phép vận chuyển hàng nguy hiểm (BR-TC-50); xe không đang ở chuyến khác chưa kết thúc.</li>
+  <li><span class="rule-id">LX-R4</span> Gán tài xế: chứng chỉ bắt buộc còn hạn (giấy phép lái xe đúng hạng, chứng chỉ vận chuyển hàng nguy hiểm, PCCC) theo BR-NS-51; tài xế đang trong ca, không trùng chuyến khác. Vi phạm thì <strong>chặn cứng</strong>, không ai được bỏ qua.</li>
+  <li><span class="rule-id">LX-R5</span> Hệ thống gợi ý cách xếp các dòng vào ngăn theo dung tích. Điều độ kéo thả để chỉnh trên bảng điều độ.</li>
+  <li><span class="rule-id">LX-R6</span> Tài xế nhận lệnh trên app tài xế; thấy kho, giờ xuất, các điểm giao, người nhận, ghi chú. Từ chối nhận phải chọn lý do, LXK quay về điều độ.</li>
+  <li><span class="rule-id">LX-R7</span> Xuất kho: thủ kho nhập số liệu đồng hồ, nhiệt độ, tỷ trọng; hệ thống tính L15. Thực xuất lệch số lượng lệnh quá dung sai (4.2) thì không cho chốt nếu thiếu lý do.</li>
+  <li><span class="rule-id">LX-R8</span> Khi chuyển <span class="st blue">Đã xuất kho</span>: trừ tồn kho, sinh bút toán hàng gửi đi bán (mục 12), chốt giá nếu cơ sở theo thời điểm xuất kho (GIA-R4), tạo PGN gửi sang app tài xế. LXK khóa sửa.</li>
+  <li><span class="rule-id">LX-R9</span> Hủy LXK chỉ trước <span class="st blue">Đang xuất</span>. Sau khi đã xuất, xử lý theo ngoại lệ E04 (hàng quay về kho).</li>
+  <li><span class="rule-id">LX-R10</span> Nhận tại kho: thủ kho kiểm tra phương tiện và giấy tờ người nhận trước khi xuất, có danh mục kiểm tra; ký PGN ngay tại kho (bước 4 rút gọn).</li>
+  <li><span class="rule-id">LX-R11</span> Từ chuyến xe tạo được đề nghị tạm ứng chuyến (BR-TC-62); chi tiết ở đặc tả tạm ứng.</li>
+</ul>
+
+<h3>7.3 Trạng thái lệnh xuất kho</h3>
+<div class="flow"><span class="st gray">Mới</span><span class="arr">→</span><span class="st blue">Đã gán xe</span><span class="arr">→</span><span class="st blue">Tài xế đã nhận</span><span class="arr">→</span><span class="st blue">Đang xuất</span><span class="arr">→</span><span class="st blue">Đã xuất kho</span><span class="arr">→</span><span class="st blue">Đang giao</span><span class="arr">→</span><span class="st green">Đã giao</span></div>
+<div class="flow-side">Nhánh khác: <span class="st violet">Tạm giữ – công nợ</span> <span class="st red">Đã hủy</span> · Nhận tại kho: Mới → Đang xuất → Đã xuất kho → Đã giao</div>
+<div class="tw"><table>
+  <tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Người chịu trách nhiệm</th></tr>
+  <tr><td><span class="st gray">Mới</span></td><td>Đã tạo từ đơn, chưa gán xe</td><td>Điều độ</td></tr>
+  <tr><td><span class="st violet">Tạm giữ – công nợ</span></td><td>Kiểm tra lần 2 không đạt</td><td>NV KD + người duyệt</td></tr>
+  <tr><td><span class="st blue">Đã gán xe</span></td><td>Đã có chuyến, xe, ngăn, tài xế</td><td>Tài xế (nhận lệnh)</td></tr>
+  <tr><td><span class="st blue">Tài xế đã nhận</span></td><td>Tài xế xác nhận, chờ vào kho</td><td>Thủ kho</td></tr>
+  <tr><td><span class="st blue">Đang xuất</span></td><td>Xe đã vào kho, đang bơm</td><td>Thủ kho</td></tr>
+  <tr><td><span class="st blue">Đã xuất kho</span></td><td>Có số liệu thực xuất, niêm chì, hai bên ký</td><td>Tài xế</td></tr>
+  <tr><td><span class="st blue">Đang giao</span></td><td>Xe rời kho (GPS ra khỏi vùng kho hoặc tài xế bấm "Khởi hành")</td><td>Tài xế; điều độ theo dõi</td></tr>
+  <tr><td><span class="st green">Đã giao</span></td><td>PGN đã xác nhận</td><td>–</td></tr>
+  <tr><td><span class="st red">Đã hủy</span></td><td>Hủy trước khi xuất, trả lại tồn đã giữ</td><td>–</td></tr>
+</table></div>
+<div class="tw"><table>
+  <tr><th>Từ</th><th>Hành động</th><th>Sang</th><th>Ai</th><th>Điều kiện</th></tr>
+  <tr><td>Mới</td><td>Phát lệnh, kiểm tra lần 2 không đạt</td><td>Tạm giữ – công nợ</td><td>Hệ thống</td><td>LX-R2</td></tr>
+  <tr><td>Tạm giữ – công nợ</td><td>Duyệt / tiền về</td><td>Mới</td><td>Người duyệt / Hệ thống</td><td>HM-R5</td></tr>
+  <tr><td>Mới</td><td>Gán chuyến</td><td>Đã gán xe</td><td>Điều độ</td><td>LX-R1, R3, R4</td></tr>
+  <tr><td>Đã gán xe</td><td>Nhận lệnh</td><td>Tài xế đã nhận</td><td>Tài xế</td><td>–</td></tr>
+  <tr><td>Đã gán xe</td><td>Từ chối lệnh</td><td>Mới</td><td>Tài xế</td><td>Bắt buộc lý do; báo điều độ</td></tr>
+  <tr><td>Tài xế đã nhận (hoặc Mới nếu nhận tại kho)</td><td>Bắt đầu xuất</td><td>Đang xuất</td><td>Thủ kho</td><td>Đúng xe, đúng tài xế (quét QR lệnh); LX-R10 nếu nhận tại kho</td></tr>
+  <tr><td>Đang xuất</td><td>Chốt xuất</td><td>Đã xuất kho</td><td>Thủ kho + tài xế ký</td><td>LX-R7; đủ niêm chì</td></tr>
+  <tr><td>Đã xuất kho</td><td>Khởi hành</td><td>Đang giao</td><td>Tài xế / GPS</td><td>–</td></tr>
+  <tr><td>Đang giao (hoặc Đã xuất kho nếu nhận tại kho)</td><td>PGN xác nhận</td><td>Đã giao</td><td>Hệ thống</td><td>Mục 8</td></tr>
+  <tr><td>Mới, Tạm giữ, Đã gán xe, Tài xế đã nhận</td><td>Hủy</td><td>Đã hủy</td><td>Điều độ</td><td>Bắt buộc lý do; báo tài xế, NV KD</td></tr>
+</table></div>
+<p><strong>Trạng thái chuyến xe:</strong> <span class="st gray">Kế hoạch</span> → <span class="st blue">Đang chạy</span> (LXK đầu tiên đang xuất) → <span class="st green">Kết thúc</span> (mọi LXK đã giao hoặc hủy, xe về kho) · <span class="st red">Đã hủy</span>. Người chịu trách nhiệm: điều độ.</p>
+
+<!-- ============================================================ -->
+<h2 id="b4">8. Bước 4 – Giao hàng và phiếu giao nhận</h2>
+<p><strong>Mục đích:</strong> ghi nhận số lượng khách thực nhận, có chứng cứ (số đo, niêm chì, ảnh, chữ ký, GPS). Đây là căn cứ xuất hóa đơn và tính hao hụt vận chuyển (BR-BH-14, BR-BH-43).</p>
+
+<h3>8.1 Dữ liệu</h3>
+<div class="tw"><table>
+  <tr><th>Trường</th><th class="c">Bắt buộc</th><th>Mô tả, quy tắc</th></tr>
+  <tr><td>Số PGN; LXK; khách; điểm giao</td><td class="c">Tự động</td><td>Sinh khi LXK Đã xuất kho</td></tr>
+  <tr><td>Giờ đến, giờ giao xong; vị trí GPS</td><td class="c">✓</td><td>Check-in trong bán kính 300 m của điểm giao <span class="prop">đề xuất</span>; ngoài bán kính vẫn cho làm nhưng gắn cờ cảnh báo</td></tr>
+  <tr><td>Tình trạng niêm chì</td><td class="c">✓</td><td>Nguyên vẹn / Không nguyên vẹn, ảnh từng niêm chì, đối chiếu số với lúc xuất</td></tr>
+  <tr><td>Số liệu giao theo ngăn</td><td class="c">✓</td><td>Lít thực tế, nhiệt độ, tỷ trọng, VCF, L15; phương pháp đo (đồng hồ xe / barem bồn khách); bồn nhận của khách</td></tr>
+  <tr><td>Hao hụt vận chuyển</td><td class="c">Tự tính</td><td>L15 xuất − L15 giao, theo ngăn và tổng; so với định mức</td></tr>
+  <tr><td>Người nhận</td><td class="c">✓</td><td>Họ tên, chức vụ, SĐT; chữ ký trên màn hình</td></tr>
+  <tr><td>Ý kiến khách</td><td class="c">✓</td><td>Đồng ý / Có khiếu nại (số lượng, chất lượng, khác) + ghi chú</td></tr>
+  <tr><td>Ảnh chứng từ</td><td class="c">✓</td><td>Tối thiểu: ảnh đồng hồ hoặc bồn sau giao, ảnh phiếu đã ký nếu có bản giấy</td></tr>
+</table></div>
+
+<h3>8.2 Quy tắc</h3>
+<ul>
+  <li><span class="rule-id">GN-R1</span> Làm được khi mất mạng (BR-UX-05): lưu trên máy, đồng bộ khi có mạng. Lưu cả giờ thiết bị lúc ký và giờ máy chủ lúc nhận; lệch quá 10 phút <span class="prop">đề xuất</span> thì gắn cờ.</li>
+  <li><span class="rule-id">GN-R2</span> Hao hụt vận chuyển trong định mức (tham số theo mặt hàng và cự ly, BR-BH-43): tự chốt. Vượt định mức: mở <strong>biên bản hao hụt</strong>, cảnh báo trưởng kho, điều độ, giám đốc. Biên bản xác định nguyên nhân: khách quan hoặc lỗi cá nhân (lỗi cá nhân chuyển khấu trừ lương theo BR-NS-43).</li>
+  <li><span class="rule-id">GN-R3</span> Niêm chì không nguyên vẹn hoặc sai số: bắt buộc mở biên bản hao hụt dù số lượng khớp.</li>
+  <li><span class="rule-id">GN-R4</span> <strong>Hao hụt là việc nội bộ, không chặn hóa đơn.</strong> Chỉ khi <em>khách khiếu nại số lượng</em> thì PGN chuyển <span class="st amber">Khách khiếu nại</span> và chặn hóa đơn cho đến khi NV kinh doanh và điều độ chốt số với khách.</li>
+  <li><span class="rule-id">GN-R5</span> Khách từ chối nhận một phần hoặc toàn bộ: ghi số lượng thực nhận; phần còn lại xử lý theo E04.</li>
+  <li><span class="rule-id">GN-R6</span> Khi PGN <span class="st green">Đã xác nhận</span>: cập nhật số lượng đã giao của dòng đơn, ghi giá vốn (mục 12), LXK chuyển Đã giao, tạo hóa đơn nháp (bước 5).</li>
+  <li><span class="rule-id">GN-R7</span> Sau khi xác nhận, khách nhận đường dẫn xem và tải PDF phiếu giao nhận qua Zalo hoặc email.</li>
+  <li><span class="rule-id">GN-R8</span> Nhận tại kho: số giao = số thực xuất, không có hao hụt vận chuyển; người nhận của khách ký tại kho.</li>
+</ul>
+
+<h3>8.3 Trạng thái phiếu giao nhận</h3>
+<div class="flow"><span class="st gray">Chờ giao</span><span class="arr">→</span><span class="st blue">Đã ký – chờ đồng bộ</span><span class="arr">→</span><span class="st green">Đã xác nhận</span></div>
+<div class="flow-side">Nhánh khác: <span class="st amber">Khách khiếu nại</span> → <span class="st green">Đã xác nhận</span> sau khi chốt số · Cờ song song: <span class="st amber">Biên bản hao hụt: Mở</span> → <span class="st blue">Đã xác định lỗi</span> → <span class="st green">Đóng</span></div>
+<div class="tw"><table>
+  <tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Người chịu trách nhiệm</th></tr>
+  <tr><td><span class="st gray">Chờ giao</span></td><td>Xe đang trên đường</td><td>Tài xế</td></tr>
+  <tr><td><span class="st blue">Đã ký – chờ đồng bộ</span></td><td>Đã ký trên máy, chưa lên máy chủ (mất mạng)</td><td>Tài xế</td></tr>
+  <tr><td><span class="st amber">Khách khiếu nại</span></td><td>Khách không đồng ý số lượng; chặn hóa đơn</td><td>NV kinh doanh + điều độ</td></tr>
+  <tr><td><span class="st green">Đã xác nhận</span></td><td>Số lượng đã chốt với khách</td><td>KT bán hàng (xuất HĐ)</td></tr>
+  <tr><td>Biên bản hao hụt (cờ riêng)</td><td>Hao hụt vượt định mức hoặc niêm chì bất thường</td><td>Trưởng kho; giám đốc được báo</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="b5">9. Bước 5 – Hóa đơn điện tử</h2>
+<p><strong>Mục đích:</strong> phát hành hóa đơn GTGT điện tử có mã của cơ quan thuế cho số lượng đã giao, ghi nhận doanh thu và công nợ phải thu (BR-TC-30).</p>
+
+<h3>9.1 Dữ liệu</h3>
+<div class="tw"><table>
+  <tr><th>Trường</th><th class="c">Bắt buộc</th><th>Mô tả, quy tắc</th></tr>
+  <tr><td>Mẫu số, ký hiệu, số hóa đơn, mã CQT</td><td class="c">Tự động</td><td>Do nhà cung cấp hóa đơn điện tử và cơ quan thuế cấp</td></tr>
+  <tr><td>Ngày lập</td><td class="c">✓</td><td>Theo thời điểm giao hàng (chuyển quyền sở hữu) theo quy định hóa đơn hiện hành</td></tr>
+  <tr><td>Thông tin người mua</td><td class="c">✓</td><td>Tên, MST, địa chỉ lấy từ hồ sơ khách. <strong>Không sửa tay trên hóa đơn</strong>; sai thì sửa hồ sơ khách (có duyệt) rồi tạo lại nháp</td></tr>
+  <tr><td>Tham chiếu</td><td class="c">✓</td><td>Số PGN, LXK, đơn hàng, hợp đồng (in trên hóa đơn theo mẫu)</td></tr>
+  <tr><td>Dòng hàng</td><td class="c">✓</td><td>Mặt hàng, đơn vị, số lượng (theo cơ sở tính tiền), đơn giá chưa GTGT, thành tiền, thuế suất, tiền thuế</td></tr>
+  <tr><td>Hình thức thanh toán; ngày đến hạn</td><td class="c">✓</td><td>Ngày đến hạn = ngày hóa đơn + kỳ hạn thanh toán của đơn</td></tr>
+</table></div>
+
+<h3>9.2 Quy tắc</h3>
+<ul>
+  <li><span class="rule-id">HD-R1</span> Hóa đơn nháp tự sinh khi PGN <span class="st green">Đã xác nhận</span>; mặc định 1 PGN = 1 hóa đơn <span class="prop">đề xuất</span>.</li>
+  <li><span class="rule-id">HD-R2</span> Đơn giá chưa GTGT = giá bán (đã gồm thuế) ÷ (1 + thuế suất). Quy tắc làm tròn tham số hóa; chênh lệch làm tròn dồn vào tiền thuế để tổng thanh toán đúng bằng số lượng × giá bán đã gồm thuế <span class="prop">đề xuất, KTT xác nhận</span>.</li>
+  <li><span class="rule-id">HD-R3</span> Thuế bảo vệ môi trường thể hiện theo quy định, mức thuế tham số hóa theo mặt hàng và ngày hiệu lực (BR-TC-31); không tính trùng.</li>
+  <li><span class="rule-id">HD-R4</span> Phát hành: tự động ngay khi có nháp, hoặc KT bán hàng duyệt hàng loạt trên danh sách chờ (cấu hình, câu hỏi Q8).</li>
+  <li><span class="rule-id">HD-R5</span> Lỗi từ nhà cung cấp hoặc cơ quan thuế: hóa đơn chuyển <span class="st red">Lỗi phát hành</span>, hiển thị thông điệp lỗi gốc. KT bán hàng sửa rồi gửi lại; tự thử lại 3 lần khi lỗi kết nối <span class="prop">đề xuất</span>.</li>
+  <li><span class="rule-id">HD-R6</span> Khi đã cấp mã: gửi khách PDF và XML qua email hoặc Zalo; ghi nhận công nợ và doanh thu (mục 12); cập nhật chỉ số hóa đơn trên đơn hàng.</li>
+  <li><span class="rule-id">HD-R7</span> Sai sót sau khi cấp mã: lập hóa đơn điều chỉnh (tăng hoặc giảm) hoặc thay thế, luôn liên kết hóa đơn gốc; không xóa hóa đơn. Điều chỉnh do sai lệch số lượng sau khiếu nại theo BR-BH-15.</li>
+  <li><span class="rule-id">HD-R8</span> Không lập hóa đơn cho PGN đang <span class="st amber">Khách khiếu nại</span>.</li>
+  <li><span class="rule-id">HD-R9</span> Quá 2 giờ sau khi PGN xác nhận mà chưa phát hành: nhắc KT bán hàng; cuối ngày còn tồn: báo kế toán trưởng.</li>
+</ul>
+
+<h3>9.3 Trạng thái hóa đơn</h3>
+<div class="flow"><span class="st gray">Nháp</span><span class="arr">→</span><span class="st blue">Đã gửi CQT</span><span class="arr">→</span><span class="st green">Đã cấp mã</span><span class="arr">→</span><span class="st green">Đã gửi khách</span></div>
+<div class="flow-side">Nhánh khác: <span class="st red">Lỗi phát hành</span> <span class="st gray">Đã điều chỉnh</span> <span class="st red">Bị thay thế</span> <span class="st red">Đã hủy nháp</span></div>
+<div class="tw"><table>
+  <tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Người chịu trách nhiệm</th></tr>
+  <tr><td><span class="st gray">Nháp</span></td><td>Đã sinh từ PGN, chưa phát hành</td><td>KT bán hàng</td></tr>
+  <tr><td><span class="st blue">Đã gửi CQT</span></td><td>Đã gửi qua nhà cung cấp, chờ mã</td><td>Hệ thống; KT bán hàng theo dõi</td></tr>
+  <tr><td><span class="st red">Lỗi phát hành</span></td><td>Bị từ chối hoặc lỗi kết nối</td><td>KT bán hàng</td></tr>
+  <tr><td><span class="st green">Đã cấp mã</span></td><td>Hợp lệ, đã ghi công nợ</td><td>KT công nợ (theo dõi thu)</td></tr>
+  <tr><td><span class="st green">Đã gửi khách</span></td><td>Khách đã nhận PDF/XML</td><td>KT công nợ</td></tr>
+  <tr><td><span class="st gray">Đã điều chỉnh</span> / <span class="st red">Bị thay thế</span></td><td>Có hóa đơn điều chỉnh / thay thế liên kết</td><td>–</td></tr>
+</table></div>
+<p><strong>Trạng thái thanh toán của hóa đơn</strong> (song song): <span class="st gray">Chưa thu</span> → <span class="st blue">Thu một phần</span> → <span class="st green">Đã thu đủ</span>, cộng cờ <span class="st red">Quá hạn</span> khi qua ngày đến hạn còn số dư.</p>
+
+<!-- ============================================================ -->
+<h2 id="b6">10. Bước 6 – Thu tiền và công nợ</h2>
+<p><strong>Mục đích:</strong> ghi nhận đúng tiền khách trả vào đúng hóa đơn, nhanh nhất có thể, để giải phóng hạn mức và báo cáo tuổi nợ chính xác (BR-TC-20).</p>
+
+<h3>10.1 Nguồn tiền</h3>
+<ul>
+  <li><strong>Chuyển khoản:</strong> sao kê ngân hàng lấy tự động qua kết nối ngân hàng, mỗi 15 phút <span class="prop">đề xuất</span>.</li>
+  <li><strong>Tiền mặt:</strong> thủ quỹ lập phiếu thu.</li>
+  <li><strong>Bù trừ công nợ:</strong> theo BR-TC-12, ngoài phạm vi tài liệu này.</li>
+</ul>
+
+<h3>10.2 Quy tắc tự khớp sao kê</h3>
+<p>Hệ thống xác định khách theo thứ tự ưu tiên, dừng ở quy tắc đầu tiên khớp:</p>
+<div class="tw"><table>
+  <tr><th>Thứ tự</th><th>Dấu hiệu</th><th>Kết quả</th><th>Mức tin cậy</th></tr>
+  <tr><td>1</td><td>Nội dung chuyển khoản chứa số hóa đơn hoặc số đơn hàng hợp lệ của khách</td><td>Khớp đúng hóa đơn đó (với số đơn: các hóa đơn của đơn, cũ nhất trước)</td><td><span class="st green">Tự khớp</span></td></tr>
+  <tr><td>2</td><td>Tiền về tài khoản định danh riêng của khách (nếu ngân hàng hỗ trợ) <span class="prop">đề xuất</span></td><td>Xác định chắc chắn khách</td><td><span class="st green">Tự khớp</span></td></tr>
+  <tr><td>3</td><td>Số tài khoản người chuyển đã được ghi nhận cho khách</td><td>Xác định khách</td><td><span class="st amber">Gợi ý</span></td></tr>
+  <tr><td>4</td><td>Nội dung chứa MST hoặc mã khách</td><td>Xác định khách</td><td><span class="st amber">Gợi ý</span></td></tr>
+  <tr><td>–</td><td>Không quy tắc nào khớp</td><td>Vào hàng chờ KT công nợ</td><td><span class="st red">Chưa xác định</span></td></tr>
+</table></div>
+<ul>
+  <li><span class="rule-id">TT-R1</span> Phân bổ sau khi xác định khách: theo hóa đơn ghi trong nội dung; nếu không ghi, ưu tiên hóa đơn có số dư bằng đúng số tiền; còn lại phân bổ theo ngày đến hạn cũ nhất trước (FIFO).</li>
+  <li><span class="rule-id">TT-R2</span> Mức "Tự khớp" được hạch toán ngay. Mức "Gợi ý" chờ KT công nợ xác nhận một chạm (hoặc sửa phân bổ). Khi KT công nợ xác nhận một số tài khoản mới, hệ thống hỏi có lưu số tài khoản đó cho khách không.</li>
+  <li><span class="rule-id">TT-R3</span> Tiền thừa sau phân bổ: ghi thành số dư trả trước của khách, dùng cho đơn sau hoặc hoàn lại theo đề nghị.</li>
+  <li><span class="rule-id">TT-R4</span> Giao dịch không phải tiền bán hàng (lãi tiền gửi, hoàn tiền nhà cung cấp…): KT công nợ đánh dấu "Không thuộc bán hàng", chuyển KT ngân hàng xử lý.</li>
+  <li><span class="rule-id">TT-R5</span> Tiền mặt: thủ quỹ lập phiếu thu, chọn khách và hóa đơn; số tiền vượt mức thanh toán tiền mặt theo quy định thì cảnh báo.</li>
+  <li><span class="rule-id">TT-R6</span> Sau phân bổ: cập nhật thanh toán của hóa đơn và đơn hàng; giải phóng hạn mức và tự kiểm tra lại LXK đang tạm giữ (HM-R5); đơn đủ điều kiện chuyển Hoàn tất.</li>
+  <li><span class="rule-id">TT-R7</span> Hủy phân bổ hoặc sửa phân bổ sai khách: chỉ KT công nợ, bắt buộc lý do. Kỳ đã khóa sổ thì ghi điều chỉnh vào kỳ hiện tại (NK-R4).</li>
+  <li><span class="rule-id">TT-R8</span> Nhắc nợ (BR-BH-32): tự gửi khách trước hạn 3 ngày, đúng ngày đến hạn, sau hạn 1, 7, 15 ngày <span class="prop">đề xuất</span>. NV kinh doanh có danh sách hóa đơn sắp đến hạn và quá hạn của khách mình phụ trách trên điện thoại, ghi được kết quả nhắc nợ (hẹn ngày trả).</li>
+</ul>
+
+<h3>10.3 Trạng thái giao dịch thu tiền</h3>
+<div class="flow"><span class="st gray">Mới</span><span class="arr">→</span><span class="st green">Tự khớp</span> / <span class="st amber">Gợi ý</span> / <span class="st red">Chưa xác định</span><span class="arr">→</span><span class="st green">Đã hạch toán</span></div>
+<div class="flow-side">Nhánh khác: <span class="st gray">Không thuộc bán hàng</span> · Phiếu thu tiền mặt: <span class="st gray">Nháp</span> → <span class="st green">Đã thu</span> → <span class="st green">Đã hạch toán</span></div>
+<div class="tw"><table>
+  <tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Người chịu trách nhiệm</th></tr>
+  <tr><td><span class="st gray">Mới</span></td><td>Vừa lấy từ sao kê</td><td>Hệ thống</td></tr>
+  <tr><td><span class="st green">Tự khớp</span></td><td>Quy tắc 1 hoặc 2; hạch toán ngay</td><td>Hệ thống</td></tr>
+  <tr><td><span class="st amber">Gợi ý</span></td><td>Quy tắc 3, 4 hoặc phân bổ FIFO cần xác nhận</td><td>KT công nợ</td></tr>
+  <tr><td><span class="st red">Chưa xác định</span></td><td>Không biết của khách nào</td><td>KT công nợ (hỏi NV KD nếu cần)</td></tr>
+  <tr><td><span class="st green">Đã hạch toán</span></td><td>Đã ghi sổ và phân bổ vào hóa đơn</td><td>–</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="ngoai-le">11. Ngoại lệ</h2>
+<div class="tw"><table>
+  <tr><th>Mã</th><th>Tình huống</th><th>Cách xử lý</th><th>Người chịu trách nhiệm</th></tr>
+  <tr><td class="rule-id">E01</td><td>Đổi kỳ giá khi đơn đã duyệt chưa xuất</td><td>Theo GIA-R5: tính lại giá tạm tính, báo NV KD; vượt hạn mức thì tạm giữ LXK</td><td>NV KD</td></tr>
+  <tr><td class="rule-id">E02</td><td>Kho không đủ tồn khi lập LXK</td><td>Chọn kho khác hoặc tách LXK nhiều kho; hoặc dời ngày, báo NV KD báo khách</td><td>Điều độ</td></tr>
+  <tr><td class="rule-id">E03</td><td>Xe hỏng hoặc sự cố trên đường</td><td>Chuyển tải sang xe khác: LXK giữ nguyên, tạo chuyến mới, biên bản chuyển tải có số đo và niêm chì mới. Sự cố an toàn ghi theo BR-NS-53</td><td>Điều độ</td></tr>
+  <tr><td class="rule-id">E04</td><td>Khách không nhận một phần hoặc toàn bộ hàng</td><td>PGN ghi số thực nhận; phần còn lại lập phiếu nhập lại kho gắn LXK (đo lại, tính hao hụt hai chiều); dòng đơn mở lại phần chưa giao</td><td>Điều độ + thủ kho</td></tr>
+  <tr><td class="rule-id">E05</td><td>Khách khiếu nại số lượng trước khi xuất hóa đơn</td><td>PGN Khách khiếu nại; NV KD và điều độ đối chiếu (ảnh đồng hồ, GPS, niêm chì); chốt số mới, PGN Đã xác nhận</td><td>NV KD</td></tr>
+  <tr><td class="rule-id">E06</td><td>Khách khiếu nại số lượng sau khi đã có hóa đơn</td><td>Biên bản điều chỉnh có hai bên xác nhận; hóa đơn điều chỉnh giảm (BR-BH-15); công nợ và doanh thu giảm theo</td><td>NV KD; KT bán hàng lập HĐ</td></tr>
+  <tr><td class="rule-id">E07</td><td>Trả hàng do chất lượng sau khi giao</td><td>Biên bản, kiểm định mẫu; phiếu nhập trả; xử lý hóa đơn theo quy định hiện hành (KTT xác nhận); cần TP KD duyệt</td><td>NV KD + KTT</td></tr>
+  <tr><td class="rule-id">E08</td><td>Hủy đơn sau khi đã có LXK</td><td>Theo DH-R6: chỉ khi chưa xuất; LXK đã gán xe bị hủy, báo tài xế</td><td>NV KD + điều độ</td></tr>
+  <tr><td class="rule-id">E09</td><td>Hóa đơn bị cơ quan thuế từ chối / sai thông tin</td><td>Theo HD-R5, HD-R7</td><td>KT bán hàng</td></tr>
+  <tr><td class="rule-id">E10</td><td>Mất mạng tại kho hoặc tại khách</td><td>Xuất kho và PGN làm offline, đồng bộ sau (GN-R1); điều độ thấy trạng thái "chờ đồng bộ"</td><td>Tài xế, thủ kho</td></tr>
+  <tr><td class="rule-id">E11</td><td>Tài xế hoặc xe không đủ điều kiện</td><td>Chặn cứng (LX-R3, R4); điều độ chọn người hoặc xe khác</td><td>Điều độ</td></tr>
+  <tr><td class="rule-id">E12</td><td>Khách trả trước chưa đủ tiền đến giờ xuất</td><td>LXK tạm giữ; NV KD liên hệ khách; giám đốc có thể duyệt ngoại lệ (HM-R3)</td><td>NV KD</td></tr>
+  <tr><td class="rule-id">E13</td><td>Khách chuyển khoản không rõ nội dung, hoặc một lần trả cho nhiều công ty con</td><td>Hàng chờ "Chưa xác định"; KT công nợ hỏi NV KD; phân bổ tay có lý do</td><td>KT công nợ</td></tr>
+  <tr><td class="rule-id">E14</td><td>Nghiệp vụ phát sinh khi kỳ kế toán đã khóa</td><td>Ghi vào kỳ đang mở, tham chiếu chứng từ gốc (NK-R4)</td><td>KTT</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="but-toan">12. Bút toán tự động</h2>
+<div class="note warn">Tài khoản dưới đây là <strong>đề xuất để thảo luận</strong>. Kế toán trưởng xác nhận lại theo chế độ kế toán doanh nghiệp đang áp dụng và hệ thống tài khoản chi tiết của công ty. Mọi bút toán đều chi tiết theo đơn vị hạch toán, kho, mặt hàng, khách hàng (BR-TC-02).</div>
+<div class="tw"><table>
+  <tr><th>Sự kiện</th><th>Nợ</th><th>Có</th><th>Giá trị</th></tr>
+  <tr><td>LXK Đã xuất kho (giao bằng xe công ty)</td><td>157 Hàng gửi đi bán</td><td>156 Hàng hóa (kho xuất)</td><td>L15 thực xuất × giá vốn bình quân</td></tr>
+  <tr><td>PGN Đã xác nhận</td><td>632 Giá vốn hàng bán</td><td>157</td><td>L15 giao × giá vốn bình quân</td></tr>
+  <tr><td>Hao hụt vận chuyển trong định mức</td><td>632</td><td>157</td><td>L15 hao hụt × giá vốn</td></tr>
+  <tr><td>Hao hụt vượt định mức, lỗi cá nhân (sau khi biên bản được duyệt)</td><td>1388 Phải thu khác (chi tiết người lao động)</td><td>157</td><td>Theo biên bản</td></tr>
+  <tr><td>Hao hụt vượt định mức, không xác định lỗi</td><td>632 hoặc 811 theo quy chế</td><td>157</td><td>Theo biên bản</td></tr>
+  <tr><td>Hàng quay về kho (E04)</td><td>156</td><td>157</td><td>L15 nhập lại × giá vốn lúc xuất</td></tr>
+  <tr><td>Khách nhận tại kho, PGN Đã xác nhận</td><td>632</td><td>156</td><td>L15 xuất × giá vốn</td></tr>
+  <tr><td>Hóa đơn Đã cấp mã</td><td>131 Phải thu khách hàng</td><td>511 Doanh thu; 33311 Thuế GTGT đầu ra</td><td>Theo hóa đơn</td></tr>
+  <tr><td>Hóa đơn điều chỉnh giảm</td><td>511; 33311</td><td>131</td><td>Theo hóa đơn điều chỉnh</td></tr>
+  <tr><td>Thu chuyển khoản</td><td>112 Tiền gửi ngân hàng</td><td>131</td><td>Theo phân bổ</td></tr>
+  <tr><td>Thu tiền mặt</td><td>111 Tiền mặt</td><td>131</td><td>Theo phiếu thu</td></tr>
+  <tr><td>Khách trả trước, tiền thừa</td><td>111 / 112</td><td>131 (số dư Có chi tiết khách)</td><td>Phần chưa phân bổ</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="thong-bao">13. Thông báo</h2>
+<div class="tw"><table>
+  <tr><th>Sự kiện</th><th>Người nhận</th><th>Kênh</th></tr>
+  <tr><td>Báo giá / đơn chờ duyệt</td><td>Người duyệt đúng cấp</td><td>Đẩy trên app, có nút Duyệt / Trả lại</td></tr>
+  <tr><td>Đơn được duyệt / bị trả lại</td><td>NV KD</td><td>Đẩy</td></tr>
+  <tr><td>Đơn đã duyệt (có hàng cần lên lệnh)</td><td>Điều độ</td><td>Đẩy + danh sách việc trên bảng điều độ</td></tr>
+  <tr><td>Đơn / LXK bị tạm giữ</td><td>NV KD, người duyệt, điều độ</td><td>Đẩy</td></tr>
+  <tr><td>Có lệnh mới / lệnh bị hủy</td><td>Tài xế</td><td>Đẩy (âm báo riêng)</td></tr>
+  <tr><td>Xe đã xuất kho, dự kiến giờ đến</td><td>Người nhận tại khách, NV KD</td><td>Zalo / SMS</td></tr>
+  <tr><td>Giao xong, PGN đã xác nhận</td><td>Khách, NV KD</td><td>Zalo / email (kèm PDF)</td></tr>
+  <tr><td>Hao hụt vượt định mức</td><td>Trưởng kho, điều độ, giám đốc</td><td>Đẩy</td></tr>
+  <tr><td>Khách khiếu nại số lượng</td><td>NV KD, điều độ, TP KD</td><td>Đẩy</td></tr>
+  <tr><td>Hóa đơn đã phát hành</td><td>Khách</td><td>Email / Zalo (PDF + XML)</td></tr>
+  <tr><td>Hóa đơn phát hành lỗi</td><td>KT bán hàng</td><td>Đẩy</td></tr>
+  <tr><td>Tiền về đã khớp</td><td>NV KD phụ trách</td><td>Đẩy (gom theo giờ)</td></tr>
+  <tr><td>Hóa đơn sắp đến hạn / quá hạn</td><td>Khách; NV KD phụ trách</td><td>Zalo / SMS / email; đẩy cho NV KD</td></tr>
+  <tr><td>Quá thời hạn xử lý (4.5)</td><td>Người giữ, sau đó cấp trên</td><td>Đẩy</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="phan-quyen">14. Phân quyền theo thao tác</h2>
+<p>Ngoài quyền theo vai trò, người dùng chỉ thấy dữ liệu đơn vị mình (chi nhánh, kho). NV kinh doanh chỉ thấy khách mình phụ trách; TP KD thấy cả phòng.</p>
+<div class="tw"><table class="raci">
+  <tr><th>Thao tác</th><th class="c">NV KD</th><th class="c">TP KD</th><th class="c">GĐ</th><th class="c">Điều độ</th><th class="c">Thủ kho</th><th class="c">Tài xế</th><th class="c">KT BH</th><th class="c">KT CN</th><th class="c">Thủ quỹ</th><th class="c">KTT</th></tr>
+  <tr><td>Tạo, sửa báo giá / đơn</td><td class="c">✓</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+  <tr><td>Duyệt báo giá / đơn</td><td class="c">–</td><td class="c">✓*</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+  <tr><td>Khóa / mở khóa bán cho khách</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td></tr>
+  <tr><td>Tạo LXK, gán chuyến</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+  <tr><td>Nhận / từ chối lệnh</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+  <tr><td>Xuất kho, niêm chì</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">ký</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+  <tr><td>Lập, xác nhận PGN</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">xem</td><td class="c">✓ (tại kho)</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+  <tr><td>Xử lý khiếu nại số lượng</td><td class="c">✓</td><td class="c">✓</td><td class="c">–</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+  <tr><td>Phát hành, điều chỉnh hóa đơn</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td></tr>
+  <tr><td>Xác nhận khớp, phân bổ tiền</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">–</td><td class="c">✓</td></tr>
+  <tr><td>Lập phiếu thu tiền mặt</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">–</td></tr>
+  <tr><td>Xem công nợ khách</td><td class="c">khách mình</td><td class="c">phòng</td><td class="c">✓</td><td class="c">–</td><td class="c">–</td><td class="c">–</td><td class="c">✓</td><td class="c">✓</td><td class="c">–</td><td class="c">✓</td></tr>
+</table></div>
+<p style="font-size:13.5px;color:var(--muted)">* TP KD không duyệt đơn do chính mình lập (DUY-R3).</p>
+
+<!-- ============================================================ -->
+<h2 id="man-hinh">15. Danh sách màn hình</h2>
+<div class="tw"><table>
+  <tr><th>Mã</th><th>Màn hình</th><th>Thiết bị chính</th><th>Người dùng</th><th>Nội dung chính</th></tr>
+  <tr><td class="rule-id">SCR-01</td><td>Danh sách báo giá / đơn của tôi</td><td>Điện thoại</td><td>NV KD</td><td>Thẻ theo trạng thái, lọc theo khách, tìm theo số; chỉ số giao, HĐ, thanh toán trên mỗi thẻ</td></tr>
+  <tr><td class="rule-id">SCR-02</td><td>Tạo báo giá nhanh</td><td>Điện thoại</td><td>NV KD</td><td>Chọn khách → mặt hàng → chiết khấu → xem PDF → gửi Zalo/email</td></tr>
+  <tr><td class="rule-id">SCR-03</td><td>Tạo đơn (3 bước)</td><td>Điện thoại</td><td>NV KD</td><td>Thẻ công nợ khách ở đầu; kết quả kiểm tra hạn mức trước khi gửi (DH-R1)</td></tr>
+  <tr><td class="rule-id">SCR-04</td><td>Chi tiết đơn – dòng thời gian</td><td>Cả hai</td><td>NV KD, TP KD, điều độ, kế toán</td><td>Chuỗi chứng từ con, người đang giữ, thời gian ở trạng thái, nhật ký</td></tr>
+  <tr><td class="rule-id">SCR-05</td><td>Hộp duyệt</td><td>Điện thoại</td><td>TP KD, GĐ</td><td>Thẻ yêu cầu duyệt với số liệu HM-R4; duyệt / trả lại / duyệt có điều kiện</td></tr>
+  <tr><td class="rule-id">SCR-06</td><td>Bảng điều độ</td><td>Máy tính</td><td>Điều độ</td><td>Cột trái: đơn chờ lên lệnh theo ngày giao; giữa: lịch xe theo giờ; phải: chi tiết xe và ngăn, kéo thả dòng vào ngăn; cảnh báo giấy tờ</td></tr>
+  <tr><td class="rule-id">SCR-07</td><td>Theo dõi chuyến</td><td>Cả hai</td><td>Điều độ</td><td>Bản đồ GPS, trạng thái LXK, PGN chờ đồng bộ</td></tr>
+  <tr><td class="rule-id">SCR-08</td><td>Xuất kho</td><td>Máy tính bảng</td><td>Thủ kho</td><td>Quét QR lệnh, nhập số đo theo ngăn, tính L15, quét niêm chì, ký hai bên</td></tr>
+  <tr><td class="rule-id">SCR-09</td><td>Lệnh của tôi / giao hàng</td><td>Điện thoại (app tài xế)</td><td>Tài xế</td><td>Nhận lệnh, dẫn đường, check-in, nhập số giao, chụp niêm chì, khách ký, chạy offline</td></tr>
+  <tr><td class="rule-id">SCR-10</td><td>Biên bản hao hụt / khiếu nại</td><td>Cả hai</td><td>Trưởng kho, NV KD, điều độ</td><td>Số liệu xuất – giao, ảnh, kết luận, người lỗi, duyệt</td></tr>
+  <tr><td class="rule-id">SCR-11</td><td>Hóa đơn chờ phát hành</td><td>Máy tính</td><td>KT bán hàng</td><td>Danh sách nháp, lỗi; phát hành hàng loạt; xem trước</td></tr>
+  <tr><td class="rule-id">SCR-12</td><td>Khớp sao kê</td><td>Máy tính</td><td>KT công nợ</td><td>Ba tab Gợi ý / Chưa xác định / Đã khớp; xác nhận một chạm; phân bổ tay</td></tr>
+  <tr><td class="rule-id">SCR-13</td><td>Công nợ khách</td><td>Điện thoại</td><td>NV KD</td><td>Hạn mức, dư nợ, HĐ sắp đến hạn và quá hạn, ghi kết quả nhắc nợ</td></tr>
+  <tr><td class="rule-id">SCR-14</td><td>Pipeline đơn hàng</td><td>Cả hai</td><td>TP KD, GĐ</td><td>Số đơn và lít theo trạng thái; đơn quá thời hạn xử lý; thời gian trung bình mỗi bước</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="nghiem-thu">16. Tiêu chí nghiệm thu</h2>
+<div class="tw"><table>
+  <tr><th>Mã</th><th>Cho trước</th><th>Khi</th><th>Thì</th></tr>
+  <tr><td class="rule-id">AC-01</td><td>Khách trong hạn mức, không nợ quá hạn, chiết khấu trong mức NV</td><td>NV KD gửi đơn trên điện thoại</td><td>Đơn chuyển Đã duyệt ngay, không qua người; điều độ nhận thông báo</td></tr>
+  <tr><td class="rule-id">AC-02</td><td>Khách hạn mức 2 tỷ, dư nợ dự kiến sau đơn 2,1 tỷ (vượt 5%)</td><td>NV KD gửi đơn</td><td>Đơn Chờ duyệt, người duyệt là TP KD; thẻ duyệt hiện mức vượt 100 triệu (5%)</td></tr>
+  <tr><td class="rule-id">AC-03</td><td>Khách có HĐ quá hạn 20 ngày và đơn vượt hạn mức 3%</td><td>NV KD gửi đơn</td><td>Một yêu cầu duyệt duy nhất, hai lý do, cấp cuối là giám đốc</td></tr>
+  <tr><td class="rule-id">AC-04</td><td>TP KD tự lập đơn vượt hạn mức 5%</td><td>TP KD gửi đơn</td><td>Yêu cầu duyệt chuyển thẳng giám đốc; TP KD không thấy nút Duyệt</td></tr>
+  <tr><td class="rule-id">AC-05</td><td>Kỳ giá mới hiệu lực 15:00; đơn đã duyệt, cơ sở chốt giá theo xuất kho</td><td>LXK chốt xuất lúc 15:05</td><td>Giá trên LXK, PGN, HĐ là giá kỳ mới; LXK chốt lúc 14:55 giữ giá cũ</td></tr>
+  <tr><td class="rule-id">AC-06</td><td>Báo giá gửi lúc 10:00, kỳ giá mới 15:00</td><td>Đến 15:00</td><td>Báo giá chuyển Hết hiệu lực, không tạo được đơn</td></tr>
+  <tr><td class="rule-id">AC-07</td><td>Đơn 30.000 lít, kho A còn khả dụng 18.000</td><td>Điều độ lập LXK</td><td>Không lập được LXK 30.000 từ kho A; lập được 18.000 từ A và 12.000 từ B; đơn hiển thị Giao một phần sau chuyến đầu</td></tr>
+  <tr><td class="rule-id">AC-08</td><td>Tài xế có chứng chỉ vận chuyển hàng nguy hiểm hết hạn hôm qua</td><td>Điều độ gán tài xế vào chuyến</td><td>Hệ thống chặn, nêu chứng chỉ và ngày hết hạn; không có nút bỏ qua</td></tr>
+  <tr><td class="rule-id">AC-09</td><td>Ngăn 1 dung tích 7.000 lít</td><td>Điều độ xếp 7.500 lít vào ngăn 1</td><td>Hệ thống chặn, gợi ý tách sang ngăn khác</td></tr>
+  <tr><td class="rule-id">AC-10</td><td>Tài xế mất mạng tại điểm giao</td><td>Tài xế nhập số giao, khách ký</td><td>PGN lưu trên máy, trạng thái Đã ký – chờ đồng bộ; có mạng thì tự đồng bộ, HĐ nháp được tạo</td></tr>
+  <tr><td class="rule-id">AC-11</td><td>Xuất 10.000 L15, giao 9.950 L15, định mức 0,3%</td><td>PGN xác nhận</td><td>Hao hụt 0,5% vượt định mức: mở biên bản, báo trưởng kho, điều độ, giám đốc; HĐ vẫn lập cho 9.950</td></tr>
+  <tr><td class="rule-id">AC-12</td><td>Khách chọn "Có khiếu nại số lượng" trên PGN</td><td>PGN đồng bộ</td><td>Không sinh HĐ; NV KD và điều độ nhận thông báo; sau khi chốt số, HĐ sinh với số đã chốt</td></tr>
+  <tr><td class="rule-id">AC-13</td><td>PGN xác nhận lúc 10:00</td><td>Phát hành tự động bật</td><td>HĐ có mã CQT và đã gửi khách; công nợ ghi Nợ 131 với ngày đến hạn đúng kỳ hạn</td></tr>
+  <tr><td class="rule-id">AC-14</td><td>Sao kê có giao dịch nội dung "TT HD 0001234"</td><td>Đồng bộ sao kê</td><td>Tự khớp và hạch toán vào HĐ 0001234 trong 15 phút; hạn mức khách tăng tương ứng; LXK tạm giữ của khách được kiểm tra lại</td></tr>
+  <tr><td class="rule-id">AC-15</td><td>Khách chuyển 500 triệu, không ghi số HĐ, có 3 HĐ mở</td><td>Đồng bộ sao kê từ STK đã lưu của khách</td><td>Trạng thái Gợi ý, phân bổ FIFO theo hạn cũ nhất; KT công nợ xác nhận một chạm</td></tr>
+  <tr><td class="rule-id">AC-16</td><td>Bất kỳ chứng từ nào</td><td>Chuyển trạng thái</td><td>Nhật ký có người, thời điểm, trạng thái trước/sau, lý do; chứng từ hiển thị người chịu trách nhiệm mới</td></tr>
+  <tr><td class="rule-id">AC-17</td><td>Đơn chờ duyệt quá 30 phút trong giờ làm việc</td><td>Hệ thống quét thời hạn</td><td>Nhắc người duyệt; quá 60 phút báo giám đốc</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="cau-hoi">17. Câu hỏi mở</h2>
+<div class="tw"><table>
+  <tr><th>Mã</th><th>Câu hỏi</th><th>Đề xuất của tài liệu</th><th>Người trả lời</th></tr>
+  <tr><td class="rule-id">Q1</td><td>Giá chốt theo thời điểm nào: đặt đơn, duyệt đơn hay xuất kho? Có khác nhau theo hợp đồng không?</td><td>Theo thời điểm xuất kho, cấu hình được theo hợp đồng</td><td>Giám đốc, TP KD</td></tr>
+  <tr><td class="rule-id">Q2</td><td>Bán buôn tính tiền theo L15 hay lít thực tế?</td><td>L15 mặc định, cấu hình theo hợp đồng</td><td>TP KD, KTT</td></tr>
+  <tr><td class="rule-id">Q3</td><td>Dung sai số lượng giao so với đặt?</td><td>±2%</td><td>TP KD</td></tr>
+  <tr><td class="rule-id">Q4</td><td>Ngưỡng chiết khấu, vượt hạn mức, số ngày quá hạn cho từng cấp duyệt? Duyệt tuần tự hay giám đốc duyệt thẳng?</td><td>Bảng 4.4; tuần tự, giám đốc được duyệt thẳng</td><td>Giám đốc</td></tr>
+  <tr><td class="rule-id">Q5</td><td>Mỗi lần giao một hóa đơn, hay được gộp các lần giao trong ngày của cùng khách?</td><td>Một PGN một hóa đơn; gộp là tùy chọn nếu KTT xác nhận hợp lệ</td><td>KTT</td></tr>
+  <tr><td class="rule-id">Q6</td><td>Số ngày ân hạn trước khi coi là nợ quá hạn; ngưỡng số dư bỏ qua?</td><td>0 ngày; 100.000 đ</td><td>KTT, Giám đốc</td></tr>
+  <tr><td class="rule-id">Q7</td><td>Ngân hàng đang dùng có cấp tài khoản định danh riêng cho từng khách không?</td><td>Nếu có thì dùng để tự khớp 100%</td><td>KTT</td></tr>
+  <tr><td class="rule-id">Q8</td><td>Hóa đơn phát hành tự động ngay khi khách ký, hay kế toán duyệt trước?</td><td>Tự động cho khách có hồ sơ đã xác minh; kế toán duyệt cho các trường hợp còn lại</td><td>KTT</td></tr>
+  <tr><td class="rule-id">Q9</td><td>Có thuê vận tải ngoài không? Nếu có, tài xế bên thuê có dùng app để ký PGN không?</td><td>Nếu thuê: cấp tài khoản giới hạn cho tài xế bên thuê</td><td>Giám đốc</td></tr>
+  <tr><td class="rule-id">Q10</td><td>Định mức hao hụt vận chuyển theo mặt hàng, cự ly?</td><td>Lấy từ quy chế hiện hành của công ty</td><td>Trưởng kho, KTT</td></tr>
+  <tr><td class="rule-id">Q11</td><td>Một báo giá có được dùng cho nhiều đơn không?</td><td>Có, trong thời hạn hiệu lực và số lượng báo giá</td><td>TP KD</td></tr>
+  <tr><td class="rule-id">Q12</td><td>Thời hạn xử lý từng điểm chờ (mục 4.5)?</td><td>Bảng 4.5</td><td>Giám đốc</td></tr>
+  <tr><td class="rule-id">Q13</td><td>Lịch và kênh nhắc nợ tự động; khách nào không gửi nhắc tự động?</td><td>Trước 3 ngày, đúng hạn, sau 1/7/15 ngày; cho phép tắt theo khách</td><td>TP KD, KTT</td></tr>
+  <tr><td class="rule-id">Q14</td><td>Tài khoản hạch toán chi tiết cho hao hụt vượt định mức không xác định lỗi?</td><td>632 hoặc 811 theo quy chế</td><td>KTT</td></tr>
+</table></div>
+
+</main>
+</div>
+
+<button class="theme-btn" id="themeBtn" aria-label="Đổi giao diện sáng / tối" title="Đổi giao diện sáng / tối">◐</button>
+
+<script>
+(function(){
+  var root = document.documentElement, btn = document.getElementById('themeBtn');
+  try { var saved = localStorage.getItem('spec-theme'); if (saved) root.setAttribute('data-theme', saved); } catch(e){}
+  btn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme');
+    if (!cur) cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('spec-theme', next); } catch(e){}
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  var heads = Object.keys(map).map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var current = heads.length ? heads[0].id : null;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].getBoundingClientRect().top < window.innerHeight * 0.3) current = heads[i].id;
+    }
+    links.forEach(function(a){ a.classList.toggle('active', a === map[current]); });
+  }
+  window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>
