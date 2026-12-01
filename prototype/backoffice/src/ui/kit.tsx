@@ -1,5 +1,5 @@
 // Bộ UI cơ bản cho backoffice.
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Info, Inbox, OctagonX, X } from 'lucide-react';
 import { toneOf, type Tone } from '@shared';
 import { useStore } from '../store';
@@ -17,10 +17,18 @@ export function Pill({ status, tone, children, size }: { status?: string; tone?:
   return <span className={`pill ${t}${size ? ' ' + size : ''}`}>{children ?? status}</span>;
 }
 
-export function Card({ title, actions, children, tight, className = '', icon }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; tight?: boolean; className?: string; icon?: ReactNode }) {
+export function Card({ title, description, actions, children, tight, className = '', icon }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; tight?: boolean; className?: string; icon?: ReactNode }) {
   return (
     <section className={`card ${className}`}>
-      {(title || actions) && <div className="card-h">{icon}{typeof title === 'string' ? <h3>{title}</h3> : <div className="grow">{title}</div>}{actions}</div>}
+      {(title || actions) && (
+        <div className="card-h">
+          {icon}
+          {typeof title === 'string'
+            ? <div className="grow"><h3>{title}</h3>{description && <div className="card-desc">{description}</div>}</div>
+            : <div className="grow">{title}</div>}
+          {actions}
+        </div>
+      )}
       <div className={`card-b${tight ? ' tight' : ''}`}>{children}</div>
     </section>
   );
@@ -40,14 +48,20 @@ export function Callout({ kind = 'info', title, children }: { kind?: 'info' | 'w
   const Icon = kind === 'danger' ? OctagonX : kind === 'warn' ? AlertTriangle : kind === 'ok' ? CheckCircle2 : Info;
   return (
     <div className={`callout ${kind}`}>
-      <Icon size={16} />
+      <Icon size={16} aria-hidden="true" />
       <div className="grow">{title && <div className="strong">{title}</div>}{children}</div>
     </div>
   );
 }
 
 export function Empty({ title = 'Không có dữ liệu', children, icon }: { title?: string; children?: ReactNode; icon?: ReactNode }) {
-  return <div className="empty">{icon ?? <Inbox size={32} />}<div className="strong">{title}</div>{children && <div className="small mt4">{children}</div>}</div>;
+  return (
+    <div className="empty">
+      <span className="empty-icon" aria-hidden="true">{icon ?? <Inbox size={20} />}</span>
+      <div className="strong">{title}</div>
+      {children && <div className="small">{children}</div>}
+    </div>
+  );
 }
 
 export function Field({ label, required, help, children, className = '' }: { label: ReactNode; required?: boolean; help?: ReactNode; children: ReactNode; className?: string }) {
@@ -86,7 +100,7 @@ export function Tabs<const K extends string>({ tabs, value, onChange }: { tabs: 
   return (
     <div className="tabs" role="tablist">
       {tabs.map(t => (
-        <button key={t.key} role="tab" className={t.key === value ? 'on' : ''} onClick={() => onChange(t.key)}>
+        <button key={t.key} type="button" role="tab" aria-selected={t.key === value} className={t.key === value ? 'on' : ''} onClick={() => onChange(t.key)}>
           {t.label}{t.count !== undefined && <span className="count">{t.count}</span>}
         </button>
       ))}
@@ -94,15 +108,16 @@ export function Tabs<const K extends string>({ tabs, value, onChange }: { tabs: 
   );
 }
 export function Seg<const K extends string>({ options, value, onChange }: { options: { key: K; label: ReactNode }[]; value: K; onChange(k: K): void }) {
-  return <div className="seg">{options.map(o => <button key={o.key} className={o.key === value ? 'on' : ''} onClick={() => onChange(o.key)}>{o.label}</button>)}</div>;
+  return <div className="seg" role="group">{options.map(o => <button key={o.key} type="button" aria-pressed={o.key === value} className={o.key === value ? 'on' : ''} onClick={() => onChange(o.key)}>{o.label}</button>)}</div>;
 }
 
 export function Modal({ title, sub, onClose, children, footer, wide }: { title: ReactNode; sub?: ReactNode; onClose(): void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   useEsc(onClose);
+  const id = useId();
   return (
     <div className="overlay center" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true">
-        <div className="modal-h"><div className="grow"><h2>{title}</h2>{sub && <div className="muted small mt4">{sub}</div>}</div><Button variant="ghost" size="sm" icon={<X size={16} />} onClick={onClose} aria-label="Đóng" /></div>
+      <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={id}>
+        <div className="modal-h"><div className="grow"><h2 id={id}>{title}</h2>{sub && <div className="muted small mt4">{sub}</div>}</div><Button variant="ghost" size="sm" icon={<X size={16} aria-hidden="true" />} onClick={onClose} aria-label="Đóng" /></div>
         <div className="modal-b">{children}</div>
         {footer && <div className="modal-f">{footer}</div>}
       </div>
@@ -111,10 +126,11 @@ export function Modal({ title, sub, onClose, children, footer, wide }: { title: 
 }
 export function Drawer({ title, sub, onClose, children, footer, wide }: { title: ReactNode; sub?: ReactNode; onClose(): void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   useEsc(onClose);
+  const id = useId();
   return (
     <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <aside className={`drawer${wide ? ' wide' : ''}`} role="dialog" aria-modal="true">
-        <div className="drawer-h"><div className="grow"><h2>{title}</h2>{sub && <div className="muted small">{sub}</div>}</div><Button variant="ghost" size="sm" icon={<X size={16} />} onClick={onClose} aria-label="Đóng" /></div>
+      <aside className={`drawer${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={id}>
+        <div className="drawer-h"><div className="grow"><h2 id={id}>{title}</h2>{sub && <div className="muted small">{sub}</div>}</div><Button variant="ghost" size="sm" icon={<X size={16} aria-hidden="true" />} onClick={onClose} aria-label="Đóng" /></div>
         <div className="drawer-b">{children}</div>
         {footer && <div className="drawer-f">{footer}</div>}
       </aside>
@@ -181,7 +197,7 @@ export function GlobalOverlays() {
       <div className="toasts" aria-live="polite">
         {toasts.map(t => (
           <div key={t.id} className={`toast ${t.kind}`}>
-            {t.kind === 'danger' ? <OctagonX size={16} /> : t.kind === 'warn' ? <AlertTriangle size={16} /> : t.kind === 'info' ? <Info size={16} /> : <CheckCircle2 size={16} />}
+            {t.kind === 'danger' ? <OctagonX size={16} aria-hidden="true" /> : t.kind === 'warn' ? <AlertTriangle size={16} aria-hidden="true" /> : t.kind === 'info' ? <Info size={16} aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}
             <span>{t.text}</span>
           </div>
         ))}

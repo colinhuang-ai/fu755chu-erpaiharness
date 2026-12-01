@@ -1,32 +1,53 @@
-import pytest
-
-from app.extensions import db
-from app.models import Role, User
+from conftest import BO
 
 
-def test_health(client):
-    res = client.get("/api/health")
-    assert res.status_code == 200
-    assert res.get_json() == {"status": "ok", "db": "ok"}
+def test_health(call):
+    status, body = call("get", "/api/health")
+    assert status == 200
+    assert body == {"status": "ok", "db": "ok"}
 
 
-@pytest.mark.parametrize("name", ["backoffice", "driver", "dropship"])
-def test_ping_each_app(client, name):
-    res = client.get(f"/api/{name}/ping")
-    assert res.status_code == 200
-    assert res.get_json()["app"] == name
+def test_openapi_and_swagger_ui(call):
+    status, spec = call("get", "/api/openapi.json")
+    assert status == 200
+    assert spec["openapi"].startswith("3.")
+    assert "/api/backoffice/orders/{order_id}/submit" in spec["paths"]
+    assert "/api/driver/deliveries/{delivery_id}/submit" in spec["paths"]
+    # mọi operation có tag và mô tả
+    for path, ops in spec["paths"].items():
+        for method, op in ops.items():
+            if method in ("get", "post", "patch", "put", "delete"):
+                assert op.get("tags"), f"{method} {path} thiếu tag"
+                assert op.get("summary"), f"{method} {path} thiếu summary"
+    assert "UserHeader" in spec["components"]["securitySchemes"]
+    status, _ = call("get", "/api/docs")
+    assert status == 200
 
 
-def test_list_users(client):
-    db.session.add(User(name="Nguyễn Văn A", role=Role.TAIXE, title="Lái xe"))
-    db.session.commit()
-    res = client.get("/api/backoffice/users")
-    assert res.status_code == 200
-    items = res.get_json()["items"]
-    assert len(items) == 1 and items[0]["role"] == "TAIXE"
+def test_auth_required_and_roles(call):
+    assert call("get", f"{BO}/orders")[0] == 401
+    assert call("get", f"{BO}/orders", "khong-co")[0] == 401
+    status, body = call("get", f"{BO}/bank-txns", "u-an")
+    assert status == 403 and body["error"]["code"] == "forbidden"
 
 
-def test_404_json(client):
-    res = client.get("/api/khong-ton-tai")
-    assert res.status_code == 404
-    assert res.get_json()["error"]["code"] == "not_found"
+def test_nvkd_only_sees_own_customers(call):
+    _, mine = call("get", f"{BO}/orders", "u-an")
+    _, all_ = call("get", f"{BO}/orders", "u-khoa")
+    assert 0 < mine["total"] < all_["total"]
+    assert all(o["salesRepId"] == "u-an" or o["createdBy"] == "u-an" for o in mine["items"])
+
+
+def test_validation_error_format(call):
+    status, body = call("post", f"{BO}/quotes", "u-an", json={"customerId": "c1"})
+    assert status == 422
+    assert body["error"]["code"] == "unprocessable_entity"
+    assert "json" in body["error"]["details"]
+
+
+def test_order_list_has_progress_and_camelcase(call):
+    _, body = call("get", f"{BO}/orders", "u-khoa", query={"status": "Đã giao đủ"})
+    o = body["items"][0]
+    assert {"deliveryDate", "billingBasis", "progress", "lines", "customer"} <= set(o)
+    assert set(o["progress"]) >= {"delivery", "invoice", "payment"}
+    assert {"releasedQty", "deliveredQty", "invoicedQty"} <= set(o["lines"][0])

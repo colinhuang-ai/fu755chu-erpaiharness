@@ -66,10 +66,10 @@ export default function Tracking() {
               {sel && <Button size="sm" icon={<Maximize2 size={13} />} onClick={() => setSel(null)}>Toàn cảnh</Button>}
             </div>
             <div className="map-legend">
-              <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="#0e6b5a" /></svg>Kho</span>
-              <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--surface)" stroke="#1d4f91" strokeWidth="2.5" /></svg>Điểm giao</span>
-              <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#2f9e57" /></svg>Đã giao</span>
-              <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#e8a33a" /></svg>Khiếu nại</span>
+              <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="var(--accent)" /></svg>Kho</span>
+              <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--surface)" stroke="var(--blue-dot)" strokeWidth="2.5" /></svg>Điểm giao</span>
+              <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--green-dot)" /></svg>Đã giao</span>
+              <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--amber-dot)" /></svg>Khiếu nại</span>
               <span><Truck size={13} />Xe đang chạy</span>
             </div>
           </div>
@@ -165,10 +165,10 @@ function MapSvg({ s, viewBox, selected, onSelect }: { s: ErpState; viewBox: stri
       {/* điểm giao */}
       {s.customers.flatMap(c => c.locations.map(l => ({ c, l }))).map(({ c, l }) => {
         const st = stopState.get(l.id);
-        const fill = st === 'done' ? '#2f9e57' : st === 'claim' ? '#e8a33a' : 'var(--surface)';
+        const fill = st === 'done' ? 'var(--green-dot)' : st === 'claim' ? 'var(--amber-dot)' : 'var(--surface)';
         return (
           <g key={l.id} opacity={st ? 1 : 0.55}>
-            <circle cx={l.x} cy={l.y} r={st ? 8 : 6} fill={fill} stroke={st ? '#1d4f91' : 'var(--faint)'} strokeWidth={st === 'todo' ? 3 : 1.5} />
+            <circle cx={l.x} cy={l.y} r={st ? 8 : 6} fill={fill} stroke={st ? 'var(--blue-dot)' : 'var(--faint)'} strokeWidth={st === 'todo' ? 3 : 1.5} />
             <text x={l.x + 11} y={l.y + 4} fontSize="11.5" fill="var(--text)" fontWeight={st ? 600 : 400}>{c.short}</text>
           </g>
         );
@@ -176,8 +176,8 @@ function MapSvg({ s, viewBox, selected, onSelect }: { s: ErpState; viewBox: stri
       {/* kho */}
       {s.warehouses.map(w => (
         <g key={w.id}>
-          <rect x={w.x - 11} y={w.y - 11} width="22" height="22" rx="5" fill="#0e6b5a" />
-          <text x={w.x} y={w.y + 4} fontSize="10" fill="#fff" textAnchor="middle" fontWeight="700">{w.code.replace('KHO', 'K')}</text>
+          <rect x={w.x - 11} y={w.y - 11} width="22" height="22" rx="5" fill="var(--accent)" />
+          <text x={w.x} y={w.y + 4} fontSize="10" fill="var(--on-accent)" textAnchor="middle" fontWeight="700">{w.code.replace('KHO', 'K')}</text>
           <text x={w.x + 15} y={w.y - 8} fontSize="12" fill="var(--text)" fontWeight="700">{w.name}</text>
         </g>
       ))}
@@ -189,8 +189,8 @@ function MapSvg({ s, viewBox, selected, onSelect }: { s: ErpState; viewBox: stri
         return (
           <g key={t.id} className="truck-g" style={{ transform: `translate(${p.x}px, ${p.y}px)` }} onClick={() => onSelect(t.id)}>
             {on && <circle r="22" fill="var(--accent)" opacity=".18" />}
-            <circle r="13" fill={on ? 'var(--accent)' : '#1d4f91'} stroke="#fff" strokeWidth="2.5" />
-            <path d="M -6 -3 h 7 v 6 h -7 z M 1 -1 h 3 l 2 2 v 2 h -5 z" fill="#fff" />
+            <circle r="13" fill={on ? 'var(--accent)' : 'var(--blue-dot)'} stroke="var(--surface)" strokeWidth="2.5" />
+            <path d="M -6 -3 h 7 v 6 h -7 z M 1 -1 h 3 l 2 2 v 2 h -5 z" fill={on ? 'var(--on-accent)' : '#fff'} />
             <rect x="-34" y="16" width="68" height="16" rx="4" fill="var(--surface)" stroke="var(--border)" />
             <text y="28" fontSize="10.5" textAnchor="middle" fill="var(--text)" fontWeight="700">{v.plate}</text>
           </g>

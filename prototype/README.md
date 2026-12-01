@@ -8,6 +8,7 @@ Màn hình cho luồng **báo giá → đơn hàng → lệnh xuất kho → gia
 | `shared/` | Kiểu dữ liệu, quy tắc nghiệp vụ, lệnh chuyển trạng thái, dữ liệu mẫu (TypeScript thuần, không phụ thuộc UI) | – |
 | `driver/` | App tài xế (PWA kiểu iOS) – SCR-09 | 5180 |
 | `backoffice/` | Web nội bộ theo vai trò – SCR-01…08, 10…14 | 5181 |
+| `office/` | Văn phòng agent (pixel): giao việc cho agent Claude Code theo phòng ban, người duyệt cuối, cấu hình model từng agent | 5182 |
 
 ## Chạy
 
@@ -21,6 +22,20 @@ dùng chung dữ liệu: điều độ gán chuyến ở backoffice → tài x�
 màn hình kế toán. Mở trực tiếp cổng 5180 vẫn chạy được nhưng dữ liệu tách riêng.
 
 `npm run build` = typecheck (strict) + build production.
+
+### Văn phòng agent (`office/`)
+
+```bash
+cd prototype/office && npm install && npm run dev   # http://localhost:5182/office/
+```
+
+Sơ đồ pixel 8 phòng (Ban Giám đốc, Kinh doanh, Kế toán, Nhân sự, Điều độ, Pantry, Kho, Bãi xe) với 15 agent, mỗi agent là
+một phiên Claude Code (mô phỏng). Việc ban đầu lấy từ dữ liệu ERP mẫu (báo giá nháp, yêu cầu duyệt, LXK, HĐ nháp, sao kê,
+chứng chỉ tài xế sắp hết hạn…). Agent làm xong thì việc dừng ở **Chờ bạn duyệt**; bạn duyệt thì việc kế tiếp trong chuỗi
+báo giá → đơn → duyệt (TP KD/GĐ) → LXK → xuất kho → giao → hóa đơn → thu tiền được tạo và agent mang hồ sơ sang người
+làm bước sau; trả lại kèm góp ý thì agent làm lại. Bấm chip model của agent để chọn model (Haiku/Sonnet/Opus 5.5, Fable
+5.2), effort, quyền, công cụ MCP, chỉ dẫn vai trò – kèm lệnh `claude -p` tương ứng. Model ảnh hưởng tốc độ và chi phí ước
+tính trong mô phỏng. Chưa có runner thật gọi Claude Code.
 
 ## Ngày giả lập
 
