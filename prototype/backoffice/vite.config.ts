@@ -9,6 +9,10 @@ export default defineConfig({
     port: 5181,
     fs: { allow: ['..'] },
     // App tài xế chạy ở :5180 được proxy về /driver/ để dùng chung origin → chung localStorage, đồng bộ trực tiếp giữa hai app
-    proxy: { '/driver': { target: 'http://localhost:5180', ws: true } },
+    proxy: {
+      '/driver': { target: 'http://localhost:5180', ws: true },
+      // Backend Flask (trợ lý AI gọi /api/backoffice/assistant/*). 127.0.0.1 vì Flask chỉ nghe IPv4.
+      '/api': { target: process.env.API_URL ?? 'http://127.0.0.1:5000' },
+    },
   },
 });

@@ -6,12 +6,14 @@ import {
   Warehouse as WarehouseIcon, ChevronDown,
 } from 'lucide-react';
 import {
-  activePeriod, advanceClock, fmtDate, fmtTime, nowISO, runBankSync, setClockTo, upcomingPeriod, weekday, ROLE_LABEL, canApprove, at,
+  activePeriod, fmtDate, fmtTime, nowISO, upcomingPeriod, weekday, ROLE_LABEL, canApprove, at,
 } from '@shared';
 import { StoreProvider, useStore } from './store';
+import { bo } from './api';
 import { HOME, SessionProvider, useSession, type Perm } from './session';
 import { GlobalOverlays, usePopover } from './ui/kit';
 import { initials } from './ui/domain';
+import { AssistantButton, AssistantFab, AssistantPanel } from './ui/Assistant';
 
 import SalesList from './pages/sales/SalesList';
 import QuoteNew from './pages/sales/QuoteNew';
@@ -122,7 +124,7 @@ function NavUser() {
   const { user, setUserId } = useSession();
   const nav = useNavigate();
   const pop = usePopover();
-  const staff = state.users.filter(u => u.role !== 'TAIXE');
+  const staff = state.users.filter(u => u.role !== 'TAIXE' && u.role !== 'STT');
   return (
     <div ref={pop.ref} style={{ position: 'relative' }}>
       <button type="button" className="nav-user" aria-haspopup="menu" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
@@ -162,9 +164,10 @@ function ClockChip() {
 }
 
 function SimMenu() {
-  const { run, reset, toast } = useStore();
+  const { act, reset, toast } = useStore();
   const pop = usePopover();
-  const jump = (mins: number) => { advanceClock(mins); toast(`Đã tua đồng hồ +${mins} phút`, 'info'); pop.setOpen(false); };
+  // Đồng hồ nghiệp vụ nằm ở backend (POST /system/clock – GD, KTT, Điều độ, TP KD).
+  const clockTo = (body: object, msg: string) => { pop.setOpen(false); act(() => bo.post('/system/clock', body), msg); };
   return (
     <div ref={pop.ref} style={{ position: 'relative' }}>
       <button type="button" className="btn sm" aria-haspopup="menu" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
@@ -172,22 +175,25 @@ function SimMenu() {
       </button>
       {pop.open && (
         <div className="popover" role="menu" style={{ width: 300 }}>
-          <div className="menu-label">Đồng hồ giả lập</div>
-          <button type="button" role="menuitem" className="menu-item" onClick={() => jump(30)}><FastForward size={15} aria-hidden="true" />Tua +30 phút</button>
-          <button type="button" role="menuitem" className="menu-item" onClick={() => jump(120)}><FastForward size={15} aria-hidden="true" />Tua +2 giờ</button>
-          <button type="button" role="menuitem" className="menu-item" onClick={() => { setClockTo(at(0, '15:00')); toast('Đã tua đến 15:00 – kỳ giá KG-2611-04 sẽ có hiệu lực', 'info'); pop.setOpen(false); }}>
+          <div className="menu-label">Đồng hồ giả lập (backend)</div>
+          <button type="button" role="menuitem" className="menu-item" onClick={() => clockTo({ advanceMinutes: 30 }, 'Đã tua đồng hồ +30 phút')}><FastForward size={15} aria-hidden="true" />Tua +30 phút</button>
+          <button type="button" role="menuitem" className="menu-item" onClick={() => clockTo({ advanceMinutes: 120 }, 'Đã tua đồng hồ +120 phút')}><FastForward size={15} aria-hidden="true" />Tua +2 giờ</button>
+          <button type="button" role="menuitem" className="menu-item" onClick={() => {
+            if (new Date(nowISO()) >= new Date(at(0, '15:00'))) { toast('Đồng hồ đã qua 15:00', 'info'); pop.setOpen(false); return; }
+            clockTo({ set: at(0, '15:00') }, 'Đã tua đến 15:00 – kỳ giá KG-2611-04 sẽ có hiệu lực');
+          }}>
             <Clock3 size={15} aria-hidden="true" /><span className="grow">Tua đến 15:00</span><span className="kbd">AC-05/06</span>
           </button>
           <div className="menu-sep" />
           <div className="menu-label">Hệ thống</div>
-          <button type="button" role="menuitem" className="menu-item" onClick={() => {
-            const r = run(s => runBankSync(s));
-            if (r) toast(r.length ? `Đồng bộ sao kê: ${r.length} giao dịch mới, ${r.filter(x => x.txn.status === 'Đã hạch toán').length} tự khớp` : 'Không có giao dịch mới', 'info');
+          <button type="button" role="menuitem" className="menu-item" onClick={async () => {
             pop.setOpen(false);
+            const r = await act(() => bo.post<{ items: { txn: { status: string } }[] }>('/bank-txns/sync'));
+            if (r) toast(r.items.length ? `Đồng bộ sao kê: ${r.items.length} giao dịch mới, ${r.items.filter(x => x.txn.status === 'Đã hạch toán').length} tự khớp` : 'Không có giao dịch mới', 'info');
           }}><RefreshCcw size={15} aria-hidden="true" />Đồng bộ sao kê ngân hàng</button>
           <a role="menuitem" className="menu-item" href="/driver/" target="_blank" rel="noreferrer"><Smartphone size={15} aria-hidden="true" />Mở app tài xế</a>
           <div className="menu-sep" />
-          <button type="button" role="menuitem" className="menu-item danger-text" onClick={() => { if (confirm('Đặt lại toàn bộ dữ liệu demo về ban đầu?')) reset(); pop.setOpen(false); }}>
+          <button type="button" role="menuitem" className="menu-item danger-text" onClick={() => { pop.setOpen(false); if (confirm('Đặt lại toàn bộ dữ liệu demo trên backend về ban đầu?')) reset(); }}>
             <RotateCcw size={15} aria-hidden="true" />Đặt lại dữ liệu demo
           </button>
         </div>
@@ -230,6 +236,7 @@ function Shell() {
   const groups = useNavGroups();
   const crumb = useCrumb(groups);
   const [open, setOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   return (
     <div className="shell">
       <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Bỏ qua tới nội dung</a>
@@ -252,6 +259,7 @@ function Shell() {
           <SimMenu />
           <ThemeToggle />
           <BellButton />
+          <AssistantButton open={aiOpen} onToggle={() => setAiOpen(o => !o)} />
         </header>
         <Routes>
           <Route path="/" element={<Navigate to={HOME[user.role]} replace />} />
@@ -277,6 +285,8 @@ function Shell() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
+      <AssistantFab open={aiOpen} onOpen={() => setAiOpen(true)} />
+      <AssistantPanel open={aiOpen} onClose={() => setAiOpen(false)} />
       <GlobalOverlays />
     </div>
   );

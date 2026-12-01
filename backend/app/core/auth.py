@@ -10,7 +10,7 @@ from flask import request
 from app.core.errors import ApiError, Forbidden
 from app.core.services import Actor
 from app.extensions import db
-from app.modules.hrm.models import ROLE_LABEL, User
+from app.modules.hrm.models import EXTERNAL_ROLES, ROLE_LABEL, User
 
 
 USER_HEADER = "X-User-Id"
@@ -25,6 +25,9 @@ def current_user() -> User:
     user = db.session.get(User, uid)
     if user is None:
         raise ApiError(f"Người dùng '{uid}' không tồn tại", status=401, code="unauthorized")
+    # SPEC-BH-50 BM-R1: người ngoài công ty (Sales thị trường) chỉ vào cổng riêng /api/dropship
+    if user.role in EXTERNAL_ROLES and request.path.startswith(("/api/backoffice", "/api/driver")):
+        raise Forbidden("Cổng nội bộ – Sales thị trường dùng app riêng")
     return user
 
 

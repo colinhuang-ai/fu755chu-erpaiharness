@@ -103,6 +103,11 @@ class PricedLineMixin:
     discount: Mapped[int] = mapped_column(BigInteger, default=0)
     price: Mapped[int] = mapped_column(BigInteger)  # giá bán đã gồm thuế
     position: Mapped[int] = mapped_column(Integer, default=0)
+    # Kênh Sales thị trường (SPEC-BH-50 mục 6.1). Null với dòng của đơn nội bộ.
+    commission_rate: Mapped[int | None] = mapped_column(BigInteger)  # hoa hồng gốc đ/lít (cách B: biên kênh)
+    giveaway: Mapped[int | None] = mapped_column(BigInteger)  # chiết khấu nhường từ hoa hồng, đ/lít (đã gồm trong discount)
+    commission_unit: Mapped[float | None] = mapped_column(Float)  # hoa hồng còn lại đ/lít sau nhường
+    policy_code: Mapped[str | None] = mapped_column(String(30))
 
 
 class Quote(HistoryMixin, db.Model):
@@ -126,6 +131,10 @@ class Quote(HistoryMixin, db.Model):
     sent_at: Mapped[datetime | None] = mapped_column(TZDateTime)
     reject_reason: Mapped[str | None] = mapped_column(Text)
     note: Mapped[str | None] = mapped_column(Text)
+    # Kênh bán (SPEC-BH-50 mục 6.1): null = Nội bộ
+    channel: Mapped[str | None] = mapped_column(String(20), index=True)
+    partner_id: Mapped[str | None] = mapped_column(String(40), index=True)
+    internal_owner_id: Mapped[str | None] = mapped_column(String(40))
 
     customer: Mapped["Customer"] = relationship(viewonly=True)  # noqa: F821
     lines: Mapped[list["QuoteLine"]] = relationship(
@@ -169,6 +178,10 @@ class Order(HistoryMixin, db.Model):
     approval_id: Mapped[str | None] = mapped_column(String(40))
     approval_condition: Mapped[str | None] = mapped_column(Text)
     short_close_reason: Mapped[str | None] = mapped_column(Text)
+    # Kênh bán (SPEC-BH-50 mục 6.1): null = Nội bộ
+    channel: Mapped[str | None] = mapped_column(String(20), index=True)
+    partner_id: Mapped[str | None] = mapped_column(String(40), index=True)
+    internal_owner_id: Mapped[str | None] = mapped_column(String(40))
 
     customer: Mapped["Customer"] = relationship(viewonly=True)  # noqa: F821
     lines: Mapped[list["OrderLine"]] = relationship(

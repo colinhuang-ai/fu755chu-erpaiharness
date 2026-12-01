@@ -268,6 +268,8 @@ class CheckResultSchema(CamelSchema):
     escalated_self = fields.Boolean(metadata={"description": "TP KD tự lập → chuyển thẳng GĐ (DUY-R3)"})
     exposure = fields.Nested(ExposureSchema, allow_none=True)
     overdue = fields.List(fields.Nested(InvoiceBriefSchema))
+    verification = fields.Boolean(metadata={"description": "true = đơn đầu của khách mới kênh Sales thị trường, "
+                                                           "chờ quản lý kênh xác minh (SPEC-BH-50 KB-R4)"})
 
 
 class QuoteActionResultSchema(CamelSchema):

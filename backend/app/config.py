@@ -54,6 +54,8 @@ class Config:
     SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    # Cho phép POST /api/backoffice/system/reset-demo xóa và nạp lại dữ liệu mẫu (chỉ bật ở môi trường demo)
+    DEMO_RESET = os.getenv("DEMO_RESET", "0") == "1"
     CORS_ORIGINS = [
         o.strip()
         for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
@@ -84,5 +86,6 @@ class Config:
 
 class TestConfig(Config):
     TESTING = True
+    DEMO_RESET = True
     SQLALCHEMY_DATABASE_URI = os.getenv("TEST_DATABASE_URL", "sqlite:///:memory:")
     SQLALCHEMY_ENGINE_OPTIONS = {}

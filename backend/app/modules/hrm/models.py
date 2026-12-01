@@ -22,13 +22,19 @@ class Role(str, enum.Enum):
     KTCN = "KTCN"
     THUQUY = "THUQUY"
     KTT = "KTT"
+    QLK = "QLK"  # Quản lý kênh Sales thị trường (SPEC-BH-50)
+    STT = "STT"  # Sales thị trường – người ngoài công ty, chỉ dùng app dropship
 
 
 ROLE_LABEL = {
     "NVKD": "NV kinh doanh", "TPKD": "TP kinh doanh", "GD": "Giám đốc", "DIEUDO": "Điều độ",
     "THUKHO": "Thủ kho", "TAIXE": "Tài xế", "KTBH": "KT bán hàng", "KTCN": "KT công nợ",
     "THUQUY": "Thủ quỹ", "KTT": "Kế toán trưởng",
+    "QLK": "Quản lý kênh", "STT": "Sales thị trường",
 }
+
+# Vai trò nội bộ (nhân viên). STT là người ngoài công ty (SPEC-BH-50 NT-5, BM-R1).
+EXTERNAL_ROLES = ("STT",)
 
 
 class User(db.Model):
@@ -39,6 +45,7 @@ class User(db.Model):
     role: Mapped[str] = mapped_column(String(10), index=True)
     title: Mapped[str] = mapped_column(String(120), default="")
     phone: Mapped[str | None] = mapped_column(String(20))
+    id_no: Mapped[str | None] = mapped_column(String(20), index=True)  # CCCD – chống trùng Sales thị trường (ST-R1)
     warehouse_id: Mapped[str | None] = mapped_column(ForeignKey("warehouses.id"))
 
 

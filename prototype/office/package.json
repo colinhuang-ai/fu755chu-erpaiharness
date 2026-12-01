@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p . && vite build",
-    "typecheck": "tsc -p .",
-    "preview": "vite preview"
+    "build": "tsc -p . && tsc -p runner && vite build",
+    "typecheck": "tsc -p . && tsc -p runner",
+    "preview": "vite preview",
+    "runner": "tsx runner/server.ts"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -16,6 +17,7 @@
     "react-router-dom": "^7.6.0"
   },
   "devDependencies": {
+    "@types/node": "^24.19.4",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",

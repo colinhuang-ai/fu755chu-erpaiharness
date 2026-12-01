@@ -136,6 +136,9 @@ def confirm_delivery(a: Actor, g: DeliveryNote, note: str | None = None) -> None
                    f"{g.no} · {c.short} · {reason}", "/claims", "danger")
     notify([o.sales_rep_id], "Giao xong, PGN đã xác nhận",
            f"{g.no} · {c.short} · {fmt_num(del_l15)} L15. Đã gửi PDF cho khách qua Zalo", f"/orders/{o.id}", "success")
+    from app.modules.dropship.services.registrations import mark_first_delivery
+
+    mark_first_delivery(c.id, g.finished_at)  # SPEC-BH-50 BV-R4: đơn đầu đã giao → bảo vệ giai đoạn 2
     inv = draft_invoice(g)  # HD-R1
     if c.auto_invoice:
         issue_invoice(KTBH_SYSTEM, inv)

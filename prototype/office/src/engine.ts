@@ -63,6 +63,8 @@ export interface Task {
   assignee?: string; status: TaskStatus; progress: number; priority: 'gấp' | 'thường';
   createdAt: number; doneAt?: number; reviewAt?: number;
   feedback: string[]; rework: number; tokens: number; cost: number; doneBy?: string; model?: ModelId;
+  /** Chạy thật bằng Claude Code qua runner (không mô phỏng) */
+  real?: boolean; runId?: string; live?: { k: string; s: string }[]; runError?: string;
 }
 export type Mode = 'idle' | 'walk' | 'work' | 'coffee' | 'courier';
 export interface AgentRt {
@@ -79,6 +81,8 @@ export interface Office {
   v: number; time: number; seq: number; flowSeq: number;
   tasks: Task[]; agents: Record<string, AgentRt>; config: Record<string, AgentConfig>;
   feed: FeedItem[]; auto: boolean; speed: 0 | 1 | 2 | 4;
+  /** Việc bắt đầu từ lúc bật sẽ chạy bằng Claude Code thật */
+  live?: boolean;
 }
 
 export const defaultConfig = (d: Dept): AgentConfig => ({
@@ -228,6 +232,44 @@ export function returnTask(o: Office, taskId: string, note: string) {
   if (t.assignee) o.agents[t.assignee].stats.returned += 1;
   log(o, `Bạn trả lại “${t.title}”: ${note}`, 'warn');
 }
+// ---------- Kết quả từ runner Claude Code ----------
+function releaseAgent(o: Office, t: Task, bubble: string) {
+  const a = Object.values(o.agents).find(x => x.taskId === t.id);
+  if (!a) return;
+  a.mode = 'idle'; a.taskId = undefined; a.lastTaskId = t.id; a.idle = 0;
+  a.bubble = { text: bubble, until: o.time + 4 };
+}
+export function realProgress(o: Office, taskId: string, lines: { k: string; s: string }[]) {
+  const t = o.tasks.find(x => x.id === taskId);
+  if (!t || t.status !== 'doing') return;
+  t.live = lines;
+  t.progress = Math.min(0.95, 0.08 + lines.filter(l => l.k === 'tool').length * 0.12);
+}
+export function finishReal(o: Office, taskId: string, r: { costUsd: number; tokens: number }, lines: { k: string; s: string }[]) {
+  const t = o.tasks.find(x => x.id === taskId);
+  if (!t || t.status !== 'doing' || !t.assignee) return;
+  t.live = lines; t.tokens += r.tokens; t.cost += r.costUsd; t.progress = 1; t.status = 'review'; t.reviewAt = o.time; t.model = o.config[t.assignee].model;
+  const st = o.agents[t.assignee].stats;
+  st.tokens += r.tokens; st.cost += r.costUsd;
+  releaseAgent(o, t, '🙋 Chờ duyệt');
+  log(o, `${agentDef(t.assignee)?.short} (Claude Code) xong “${t.title}” – $${r.costUsd.toFixed(3)} → chờ bạn duyệt`, 'ok', t.assignee);
+}
+export function failReal(o: Office, taskId: string, error: string, lines?: { k: string; s: string }[]) {
+  const t = o.tasks.find(x => x.id === taskId);
+  if (!t || t.status !== 'doing') return;
+  if (lines) t.live = lines;
+  t.runError = error; t.status = 'review'; t.reviewAt = o.time; t.progress = 1;
+  releaseAgent(o, t, '⚠ Lỗi');
+  log(o, `Phiên Claude Code của “${t.title}” lỗi: ${error}`, 'warn', t.assignee);
+}
+export function removeTask(o: Office, taskId: string) {
+  const t = o.tasks.find(x => x.id === taskId);
+  if (!t || t.status !== 'todo') return false;
+  o.tasks = o.tasks.filter(x => x.id !== taskId);
+  log(o, `Bạn hủy việc “${t.title}”`, 'human');
+  return true;
+}
+
 export function assign(o: Office, taskId: string, agentId: string | undefined) {
   const t = o.tasks.find(x => x.id === taskId);
   if (!t || t.status !== 'todo') return false;
@@ -280,6 +322,7 @@ export function tick(o: Office, dt: number) {
       case 'work': {
         const t = o.tasks.find(x => x.id === a.taskId);
         if (!t || t.status !== 'doing') { a.mode = 'idle'; a.taskId = undefined; break; }
+        if (t.real) break;   // runner Claude Code điều khiển tiến độ
         const len = KINDS[t.kind].work * (t.rework ? 0.6 : 1);
         t.progress = Math.min(1, t.progress + (dt * speedOf(o, def.id)) / len);
         if (t.progress >= 1) {
@@ -306,6 +349,7 @@ export function tick(o: Office, dt: number) {
         const t = myNext(o, def.id);
         if (t) {
           t.status = 'doing'; a.taskId = t.id; a.lastTaskId = t.id; a.idle = 0;
+          t.real = !!o.live; t.runId = undefined; t.live = undefined; t.runError = undefined;
           a.bubble = { text: KINDS[t.kind].icon, until: o.time + 2.5 };
           if (atSeat(a, def)) a.mode = 'work';
           else goSeat(a, def);
@@ -386,7 +430,12 @@ export function loadOffice(): Office {
           if (!['dontAsk', 'acceptEdits', 'plan'].includes(c.permission)) c.permission = 'dontAsk';
           c.budgetUsd ??= 0.5;
         }
-        for (const t of o.tasks) if (t.status === 'doing') t.status = 'todo';
+        for (const t of o.tasks) {
+          if (t.status !== 'doing') continue;
+          const a = t.assignee ? o.agents[t.assignee] : undefined;
+          if (t.runId && a) { a.taskId = t.id; a.mode = 'work'; }   // phiên Claude Code vẫn chạy ở runner → nối lại
+          else { t.status = 'todo'; t.real = false; }
+        }
         return o;
       }
     }

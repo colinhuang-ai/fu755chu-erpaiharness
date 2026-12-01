@@ -4,7 +4,7 @@ import type { Task } from './engine';
 import type { AgentConfig } from './engine';
 import { agentDef, type Kind } from './data';
 
-export type LineKind = 'prompt' | 'tool' | 'out' | 'say' | 'ask' | 'fb' | 'sys';
+export type LineKind = 'prompt' | 'tool' | 'out' | 'say' | 'ask' | 'fb' | 'sys' | 'err';
 export interface Line { k: LineKind; s: string }
 
 const L = (k: LineKind, s: string): Line => ({ k, s });
@@ -93,10 +93,17 @@ function steps(t: Task): Line[] {
 export function transcript(t: Task, cfg: AgentConfig): { lines: Line[]; shown: number } {
   const who = agentDef(t.assignee);
   const head: Line[] = [
-    L('sys', `claude · ${cfg.model} · effort ${cfg.effort} · ${who?.short ?? 'chưa giao'}`),
+    L('sys', `${t.real ? 'Claude Code thật' : 'mô phỏng'} · ${t.model ?? cfg.model} · effort ${cfg.effort} · ${who?.short ?? 'chưa giao'}`),
     L('prompt', `${t.title}${t.ref ? ` (${t.ref})` : ''}`),
   ];
   t.feedback.forEach((f, i) => { head.push(L('fb', `Người duyệt trả lại lần ${i + 1}: ${f}`)); });
+  if (t.real) {
+    const body = (t.live ?? []) as Line[];
+    const tail: Line[] = t.runError ? [L('err', t.runError)] : t.status === 'review' ? [L('ask', 'Chờ bạn duyệt')] : t.status === 'done' ? [L('ask', 'Đã được duyệt ✓')] : [];
+    if (t.status === 'doing' && !t.runId) tail.push(L('sys', 'Đang gửi việc cho runner…'));
+    const lines = [...head, ...body, ...tail];
+    return { lines, shown: lines.length };
+  }
   if (t.rework) head.push(L('say', 'Đã hiểu, làm lại theo góp ý.'));
   const body = steps(t);
   const tail: Line[] = t.status === 'review' ? [L('ask', 'Chờ bạn duyệt')] : t.status === 'done' ? [L('ask', 'Đã được duyệt ✓')] : [];

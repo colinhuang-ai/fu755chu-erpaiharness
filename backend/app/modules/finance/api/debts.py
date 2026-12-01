@@ -14,6 +14,7 @@ from app.extensions import db
 from app.modules.finance import rules as finance_rules
 from app.modules.finance.models import DunningLog
 from app.modules.finance.schemas import (
+    AutoDunningInputSchema,
     DebtDetailSchema,
     DebtSummarySchema,
     DunningInputSchema,
@@ -75,6 +76,18 @@ def log_dunning(data, customer_id):
     dn = payments.log_dunning(actor(), c.id, data)
     commit()
     return dn
+
+
+@bp.post("/customers/<customer_id>/auto-dunning")
+@bp.arguments(AutoDunningInputSchema)
+@bp.response(200, CustomerSchema)
+@require_roles("TPKD", "KTT", "GD")
+def auto_dunning(data, customer_id):
+    """Bật / tắt nhắc nợ tự động qua Zalo / SMS / email cho khách (TT-R8)"""
+    c = get_or_404(Customer, customer_id, "khách hàng")
+    c.auto_dunning = data["enabled"]
+    commit()
+    return c
 
 
 @bp.post("/customers/<customer_id>/sales-lock")

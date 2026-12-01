@@ -4,10 +4,11 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, FileSignature, Lock, Save, Search, Send, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
 import {
   addDays, availableStock, byId, checkOrder, customer as getCustomer, discountFor, docAmount, exposure, fmtDate, fmtDateTime,
-  newOrder, nowISO, overdueInvoices, product, submitOrder, vnd, vndShort, weekday,
+  nowISO, overdueInvoices, product, vnd, vndShort, weekday,
   type Order, type Region,
 } from '@shared';
 import { useStore } from '../../store';
+import { bo } from '../../api';
 import { useSession, useVisibleCustomerIds } from '../../session';
 import { PageHead } from '../../ui/PageHead';
 import { Button, Callout, Card, Empty, Field, Meter, Pill } from '../../ui/kit';
@@ -19,7 +20,7 @@ type Step = 1 | 2 | 3;
 interface NavState { repeatOrderId?: string; orderId?: string; customerId?: string }
 
 export default function OrderNew() {
-  const { state, run } = useStore();
+  const { state, act } = useStore();
   const { actor, user, can } = useSession();
   const nav = useNavigate();
   const [params] = useSearchParams();
@@ -78,19 +79,22 @@ export default function OrderNew() {
   if (!can('sales.edit')) return <div className="content"><PageHead scr="SCR-03" title="Tạo đơn" /><Empty title="Vai trò hiện tại không được tạo đơn" /></div>;
   if (editing && !['Nháp', 'Bị trả lại'].includes(editing.status)) return <div className="content"><PageHead scr="SCR-03" title={`Sửa ${editing.no}`} /><Empty title="Chỉ sửa được đơn Nháp hoặc Bị trả lại" /></div>;
 
-  const save = (submit: boolean) => {
+  const save = async (submit: boolean) => {
     if (!draft || !c) return;
     const receiverNote = receiver && location && (receiver.name !== location.receiver || receiver.phone !== location.phone) ? `Người nhận: ${receiver.name} – ${receiver.phone}` : '';
-    const data = {
-      customerId: c.id, contractId: c.contractId, salesRepId: draft.salesRepId, deliveryDate: startIso, deliveryWindow: win, receiveMode,
-      locationId: draft.locationId, suggestedWarehouseId: warehouseId, paymentTerm: draft.paymentTerm, pricingBasis: c.pricingBasis, billingBasis: c.billingBasis,
-      lines: pricedLines.map((l, i) => ({ ...l, id: `${l.id}-${i}` })), noteForDispatch: [note, receiverNote].filter(Boolean).join(' · ') || undefined,
+    // Backend tự suy ra điều khoản thanh toán, cơ sở tính giá / xuất HĐ, hợp đồng và giá từng dòng (GIA-R1).
+    const known = new Set(editing?.lines.map(l => l.id));
+    const body = {
+      salesRepId: draft.salesRepId, deliveryDate: startIso, deliveryWindow: win, receiveMode,
+      locationId: draft.locationId, suggestedWarehouseId: warehouseId,
+      noteForDispatch: [note, receiverNote].filter(Boolean).join(' · ') || undefined,
+      lines: pricedLines.map(l => ({ id: known.has(l.id) ? l.id : undefined, productId: l.productId, qty: l.qty, discount: l.discount })),
     };
-    const r = run(s => {
-      let o: Order;
-      if (editing) { o = byId(s.orders, editing.id)!; Object.assign(o, data); o.history.push({ at: nowISO(), by: actor.id, from: o.status, to: o.status, note: 'Sửa đơn' }); }
-      else o = newOrder(s, actor, data);
-      const res = submit ? submitOrder(s, actor, o.id) : undefined;
+    const r = await act(async () => {
+      const o = editing
+        ? await bo.patch<{ id: string; no: string }>(`/orders/${editing.id}`, { ...body, version: editing.version })
+        : await bo.post<{ id: string; no: string }>('/orders', { ...body, customerId: c.id, lines: body.lines.map(({ id: _id, ...l }) => l) });
+      const res = submit ? (await bo.post<{ check: { auto: boolean; finalLevel?: string } }>(`/orders/${o.id}/submit`)).check : undefined;
       return { id: o.id, no: o.no, auto: res?.auto, level: res?.finalLevel };
     }, x => !submit ? `Đã lưu nháp ${x.no}` : x.auto ? `${x.no} đã duyệt tự động – đã báo điều độ` : `${x.no} chờ ${x.level === 'GD' ? 'Giám đốc' : 'TP KD'} duyệt`);
     if (r) nav(`/orders/${r.id}`);

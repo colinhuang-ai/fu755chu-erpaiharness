@@ -159,10 +159,49 @@ def set_clock(data):
 @admin_bp.response(200, TickResultSchema)
 @authenticated
 def tick():
-    """Chạy tác vụ định kỳ ngay: đổi kỳ giá (GIA-R5), báo giá hết hiệu lực (BG-R3)"""
+    """Chạy tác vụ định kỳ ngay: đổi kỳ giá (GIA-R5), báo giá hết hiệu lực (BG-R3), kênh Sales thị trường
+    (hết bảo vệ khách BV-R3..R5, hoa hồng quá hạn HH-R2, lập bảng kỳ HT-R1, coi như đồng ý HT-R2)"""
+    from app.modules.dropship.services import channel_tick
+
     msgs = pricing.system_tick()
+    msgs += channel_tick()
     commit()
     return {"messages": msgs}
+
+
+@admin_bp.get("/snapshot")
+@admin_bp.response(200, schema=None)
+@admin_bp.doc(description="Toàn bộ dữ liệu theo cấu trúc `ErpState` của prototype (prototype/shared/src/types.ts), "
+                          "kèm `now` (giờ nghiệp vụ) và `simulated`. Back-office dùng để hiển thị; thao tác ghi đi qua "
+                          "endpoint nghiệp vụ. Cờ `read` của thông báo tính theo người gọi.")
+@authenticated
+def snapshot():
+    """Toàn bộ dữ liệu cho back-office (cấu trúc ErpState)"""
+    from app.modules.system.snapshot import dump_state
+
+    return {**dump_state(current_user()), "now": clock.now().isoformat(), "simulated": clock.is_simulated()}
+
+
+@admin_bp.post("/system/reset-demo")
+@admin_bp.response(204)
+@authenticated
+def reset_demo():
+    """Xóa dữ liệu và nạp lại dữ liệu mẫu, đồng hồ về 26/11/2026 09:20 (như `flask erp seed`). Chỉ khi DEMO_RESET=1"""
+    from flask import current_app
+
+    from app.core.errors import ApiError
+    from app.seed import clear_all, load_seed
+
+    if not current_app.config.get("DEMO_RESET"):
+        raise ApiError("Máy chủ không bật DEMO_RESET", status=403, code="forbidden")
+    clear_all()
+    db.session.expunge_all()  # bỏ object cũ (vd người gọi) khỏi identity map trước khi nạp lại cùng id
+    load_seed()
+    from app.modules.dropship.seed import load_channel_seed
+
+    load_channel_seed()
+    clock.set_clock(clock.SIM_START)
+    commit()
 
 
 blueprints = [(health_bp, "/api"), (bp, "/api"), (admin_bp, "/api/backoffice")]

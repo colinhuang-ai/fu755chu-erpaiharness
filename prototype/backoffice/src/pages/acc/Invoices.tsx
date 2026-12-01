@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Clock, Eye, FilePen, FileText, Lock, RotateCw, Search, Send, Settings2 } from 'lucide-react';
 import {
-  ActionError, addMinutes, adjustInvoice, byId, customer, duration, fixInvoiceError, fmtDate, fmtDateTime, invBalance,
-  invoiceLine, invoiceTotal, isOverdue, isSameDay, issueInvoice, minutesBetween, nowISO, num, num2, overdueDays, product, vnd,
+  addMinutes, byId, customer, duration, fmtDate, fmtDateTime, invBalance,
+  invoiceLine, invoiceTotal, isOverdue, isSameDay, minutesBetween, nowISO, num, num2, overdueDays, product, vnd,
   type DeliveryNote, type ErpState, type Invoice, type ReleaseOrder,
 } from '@shared';
+import { bo } from '../../api';
 import { useStore } from '../../store';
 import { useSession } from '../../session';
 import { PageHead } from '../../ui/PageHead';
@@ -43,8 +44,8 @@ function SlaCell({ inv }: { inv: Invoice }) {
 }
 
 export default function Invoices() {
-  const { state, run, toast } = useStore();
-  const { actor, can } = useSession();
+  const { state, act, toast } = useStore();
+  const { can } = useSession();
   const editable = can('invoice.issue');
   const [tab, setTab] = useState<TabKey>('draft');
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -68,15 +69,15 @@ export default function Invoices() {
   const draftOver = drafts.filter(i => invoiceSla(i).overdue).length;
   const issuedToday = state.invoices.filter(i => ISSUED.includes(i.status) && i.history.some(h => h.to === 'Đã cấp mã' && isSameDay(h.at, nowISO())));
 
-  const issueMany = (ids: string[]) => {
-    const res = run(s => {
-      const ok: string[] = [], fail: string[] = [];
-      for (const id of ids) {
-        const no = byId(s.orders, byId(s.invoices, id)!.orderId)?.no ?? id;
-        try { issueInvoice(s, actor, id); ok.push(byId(s.invoices, id)!.number!); }
-        catch (e) { fail.push(`${no}: ${e instanceof ActionError ? e.message : String(e)}`); }
-      }
-      return { ok, fail };
+  const issueMany = async (ids: string[]) => {
+    // Phát hành hàng loạt – HĐ lỗi không ảnh hưởng HĐ khác (backend trả kết quả từng HĐ).
+    const res = await act(async () => {
+      const r = await bo.post<{ items: { id: string; ok: boolean; number?: string; error?: string }[] }>('/invoices/issue-batch', { ids });
+      const no = (id: string) => byId(state.orders, byId(state.invoices, id)?.orderId)?.no ?? id;
+      return {
+        ok: r.items.filter(x => x.ok).map(x => x.number ?? x.id),
+        fail: r.items.filter(x => !x.ok).map(x => `${no(x.id)}: ${x.error ?? 'lỗi'}`),
+      };
     });
     if (!res) return;
     if (res.ok.length) toast(`Đã phát hành ${res.ok.length} hóa đơn (${res.ok.join(', ')}) · đã gửi PDF + XML cho khách`, 'success');
@@ -232,8 +233,8 @@ export default function Invoices() {
           sub="Ghi rõ đã sửa gì (ví dụ: đã xác minh MST với CQT, cập nhật hồ sơ khách đã duyệt)."
           extra={<Callout kind="danger">{byId(state.invoices, fix)?.error}</Callout>}
           onClose={() => setFix(null)}
-          onSubmit={note => {
-            const ok = run(s => { fixInvoiceError(s, actor, fix, note); issueInvoice(s, actor, fix); return byId(s.invoices, fix)!.number; }, n => `Đã phát hành HĐ ${n}`);
+          onSubmit={async note => {
+            const ok = await act(async () => { await bo.post(`/invoices/${fix}/fix-error`, { note }); return (await bo.post<Invoice>(`/invoices/${fix}/issue`)).number; }, n => `Đã phát hành HĐ ${n}`);
             if (ok !== undefined) { setFix(null); setTab('issued'); }
           }} />
       )}
@@ -343,8 +344,7 @@ function InvoicePreview({ inv }: { inv: Invoice }) {
 }
 
 function AdjustDialog({ invoiceId, onClose, onDone }: { invoiceId: string; onClose(): void; onDone(): void }) {
-  const { state, run } = useStore();
-  const { actor } = useSession();
+  const { state, act } = useStore();
   const inv = byId(state.invoices, invoiceId)!;
   const l0 = inv.lines[0];
   const [qty, setQty] = useState<number>(0);
@@ -354,8 +354,8 @@ function AdjustDialog({ invoiceId, onClose, onDone }: { invoiceId: string; onClo
   return (
     <Modal title={`Lập HĐ điều chỉnh giảm cho HĐ ${inv.number}`} sub="Không xóa hóa đơn gốc; HĐ điều chỉnh luôn liên kết HĐ gốc (HD-R7). Dùng cho sai lệch số lượng sau khiếu nại (E06, BR-BH-15)."
       onClose={onClose}
-      footer={<><Button onClick={onClose}>Hủy</Button><Button variant="primary" disabled={!valid} onClick={() => {
-        const r = run(s => adjustInvoice(s, actor, invoiceId, -qty, reason.trim()), a => `Đã phát hành HĐ điều chỉnh ${a.number} · công nợ giảm ${vnd(-invoiceTotal(a.lines))}`);
+      footer={<><Button onClick={onClose}>Hủy</Button><Button variant="primary" disabled={!valid} onClick={async () => {
+        const r = await act(() => bo.post<Invoice>(`/invoices/${invoiceId}/adjust`, { qtyDelta: -qty, reason: reason.trim() }), a => `Đã phát hành HĐ điều chỉnh ${a.number} · công nợ giảm ${vnd(-invoiceTotal(a.lines))}`);
         if (r) onDone();
       }}>Phát hành HĐ điều chỉnh</Button></>}>
       <div className="col gap12">

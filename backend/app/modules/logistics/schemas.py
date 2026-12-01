@@ -281,6 +281,7 @@ class ExportReadingInputSchema(CamelSchema):
     temp_c = fields.Float(required=True)
     density15 = fields.Float(required=True, validate=validate.Range(min=600, max=1100))
     seal = fields.String(required=True, metadata={"description": "Số niêm chì ngăn"})
+    tank_id = fields.String(load_default=None, metadata={"description": "Bể xuất thực tế, nếu khác bể đã gán"})
 
 
 class FinishExportSchema(CamelSchema):

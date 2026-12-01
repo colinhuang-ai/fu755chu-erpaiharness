@@ -143,11 +143,29 @@ def max_level(violations: list[dict]) -> str | None:
     return lv
 
 
+def channel_excess(line) -> int:
+    """KB-R2 (SPEC-BH-50): phần chiết khấu nhường vượt hoa hồng gốc. 0 với dòng nội bộ."""
+    if line.giveaway is None:
+        return 0
+    return max(0, line.giveaway - (line.commission_rate or 0))
+
+
 def _discount_violations(lines, warehouse_id: str | None) -> list[dict]:
     vs = []
     lim = PARAMS["discount_limit"]
-    max_ck = max([0, *(l.discount for l in lines)])
-    if max_ck > lim["NVKD"]:
+    # Phần nhường ≤ hoa hồng gốc không tính vào chiết khấu cần duyệt (công ty không mất thêm biên lợi nhuận)
+    own = [l.discount - min(l.giveaway or 0, l.commission_rate or 0) for l in lines]
+    excess = [l for l in lines if channel_excess(l) > 0]
+    if excess:
+        top = max(own)
+        vs.append({
+            "code": "CHANNEL_DISCOUNT", "label": "Chiết khấu vượt hoa hồng (kênh Sales thị trường)",
+            "detail": ", ".join(f"{inventory_rules.product(l.product_id).short} vượt {channel_excess(l)} đ/lít"
+                                for l in excess) + " – hoa hồng dòng bằng 0 (KB-R2)",
+            "level": "TPKD" if top <= lim["TPKD"] else "GD",
+        })
+    max_ck = max([0, *own])
+    if max_ck > lim["NVKD"] and not excess:
         vs.append({
             "code": "DISCOUNT", "label": "Chiết khấu vượt mức NV",
             "detail": f"CK {max_ck} đ/lít > mức NV {lim['NVKD']} đ/lít",

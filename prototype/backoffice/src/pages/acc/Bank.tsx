@@ -3,10 +3,15 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Banknote, Ban, Check, HelpCircle, Landmark, PencilLine, RefreshCcw, Search, Undo2, Wand2 } from 'lucide-react';
 import {
-  byId, confirmTxn, createCashReceipt, customer, fmtDate, fmtDateTime, invBalance, isOverdue, markNonSales, notify,
-  openInvoices, PARAMS, runBankSync, suggestAllocation, unallocateTxn, vnd, isSameDay, nowISO,
+  byId, customer, fmtDate, fmtDateTime, invBalance, isOverdue,
+  openInvoices, PARAMS, suggestAllocation, vnd, isSameDay, nowISO,
   type Allocation, type BankTxn, type ErpState,
 } from '@shared';
+
+/** Kết quả khớp / xác nhận giao dịch từ backend; `released` = các LXK được giải phóng khỏi tạm giữ */
+interface SyncItem { txn: BankTxn; released: string[] }
+const plain = (xs: Allocation[]) => xs.map(a => ({ invoiceId: a.invoiceId, amount: a.amount }));
+import { bo } from '../../api';
 import { useStore } from '../../store';
 import { useSession } from '../../session';
 import { PageHead } from '../../ui/PageHead';
@@ -62,8 +67,8 @@ function releasedBy(s: ErpState, t: BankTxn) {
 }
 
 export default function Bank() {
-  const { state, run, toast } = useStore();
-  const { actor, can } = useSession();
+  const { state, act, toast } = useStore();
+  const { can } = useSession();
   const canAlloc = can('cash.allocate');
   const canCash = can('cash.receipt');
   const [tab, setTab] = useState<Tab>(canAlloc ? 'suggest' : 'cash');
@@ -80,8 +85,8 @@ export default function Bank() {
   const non = by(['Không thuộc bán hàng']);
   const todayMatched = matched.filter(t => isSameDay(t.at, nowISO()));
 
-  const sync = () => {
-    const r = run(s => runBankSync(s));
+  const sync = async () => {
+    const r = (await act(() => bo.post<{ items: SyncItem[] }>('/bank-txns/sync')))?.items;
     if (!r) return;
     if (!r.length) { toast('Không có giao dịch mới từ ngân hàng', 'info'); return; }
     const auto = r.filter(x => x.txn.status === 'Đã hạch toán').length;
@@ -89,21 +94,15 @@ export default function Bank() {
     toast(`Đồng bộ ${r.length} giao dịch: ${auto} tự khớp & hạch toán, ${r.filter(x => x.txn.status === 'Gợi ý').length} gợi ý, ${r.filter(x => x.txn.status === 'Chưa xác định').length} chưa xác định${rel.length ? ` · giải phóng ${rel.join(', ')}` : ''}`, 'success');
   };
 
-  const confirmOne = (t: BankTxn) => {
+  const confirmOne = async (t: BankTxn) => {
     const c = customer(state, t.customerId!);
     const known = c.bankAccounts.includes(t.fromAccount);
     const save = !known && (saveAcc[t.id] ?? true);
-    const rel = run(s => confirmTxn(s, actor, t.id, t.customerId!, t.allocations, save));
+    const rel = (await act(() => bo.post<SyncItem>(`/bank-txns/${t.id}/confirm`, { customerId: t.customerId, allocations: plain(t.allocations), saveAccount: save })))?.released;
     if (rel !== undefined) toast(`Đã hạch toán ${vnd(t.amount)} cho ${c.short}${save ? ' · đã lưu STK' : ''}${rel.length ? ` · giải phóng ${rel.join(', ')}` : ''}`, 'success');
   };
 
-  const askSales = (t: BankTxn) => {
-    run(s => {
-      const x = byId(s.bankTxns, t.id)!;
-      x.note = 'Đã hỏi NV KD xác định khách';
-      notify(s, ['NVKD', 'TPKD'], 'KT công nợ cần xác định giao dịch', `${t.fromName} · ${vnd(t.amount)} · "${t.content}" (${fmtDateTime(t.at)})`, undefined, 'warn');
-    }, 'Đã gửi câu hỏi cho NV kinh doanh');
-  };
+  const askSales = (t: BankTxn) => act(() => bo.post(`/bank-txns/${t.id}/ask-sales`), 'Đã gửi câu hỏi cho NV kinh doanh');
 
   const head = (
     <PageHead scr="SCR-12" title="Khớp sao kê & thu tiền" sub="Sao kê lấy tự động mỗi 15 phút. Quy tắc 1–2 hạch toán ngay; quy tắc 3–4 chờ KT công nợ xác nhận một chạm (TT-R2)."
@@ -230,13 +229,13 @@ export default function Bank() {
         <ReasonDialog title="Đánh dấu không thuộc bán hàng" sub="Giao dịch sẽ chuyển KT ngân hàng xử lý (TT-R4)." label="Loại giao dịch"
           options={['Lãi tiền gửi', 'Hoàn tiền nhà cung cấp', 'Chuyển nội bộ', 'Khác']} confirmText="Chuyển KT ngân hàng"
           onClose={() => setNonSales(null)}
-          onSubmit={r => { const ok = run(s => markNonSales(s, actor, nonSales, r), 'Đã chuyển KT ngân hàng xử lý'); if (ok !== undefined) setNonSales(null); }} />
+          onSubmit={async r => { const ok = await act(() => bo.post(`/bank-txns/${nonSales}/non-sales`, { note: r }), 'Đã chuyển KT ngân hàng xử lý'); if (ok !== undefined) setNonSales(null); }} />
       )}
       {undo && (
         <ReasonDialog title="Hủy phân bổ" danger confirmText="Hủy phân bổ"
           sub="Chỉ KT công nợ được hủy hoặc sửa phân bổ sai khách. Kỳ đã khóa sổ thì ghi điều chỉnh vào kỳ hiện tại (TT-R7, NK-R4)."
           onClose={() => setUndo(null)}
-          onSubmit={r => { const ok = run(s => unallocateTxn(s, actor, undo, r), 'Đã hủy phân bổ – giao dịch quay về Chưa xác định'); if (ok !== undefined) { setUndo(null); setTab('unknown'); } }} />
+          onSubmit={async r => { const ok = await act(() => bo.post(`/bank-txns/${undo}/unallocate`, { reason: r }), 'Đã hủy phân bổ – giao dịch quay về Chưa xác định'); if (ok !== undefined) { setUndo(null); setTab('unknown'); } }} />
       )}
     </div>
   );
@@ -283,8 +282,7 @@ const toMap = (al: Allocation[]) => Object.fromEntries(al.map(a => [a.invoiceId,
 const toList = (m: Record<string, number>) => Object.entries(m).filter(([, v]) => v > 0).map(([invoiceId, amount]) => ({ invoiceId, amount }));
 
 function AllocDrawer({ txn, onClose }: { txn: BankTxn; onClose(): void }) {
-  const { state, run, toast } = useStore();
-  const { actor } = useSession();
+  const { state, act, toast } = useStore();
   const [cust, setCust] = useState(txn.customerId ?? '');
   const [amounts, setAmounts] = useState<Record<string, number>>(() =>
     txn.customerId ? (txn.allocations.length ? toMap(txn.allocations) : toMap(suggestAllocation(state, txn.customerId, txn.amount).allocations)) : {});
@@ -294,8 +292,8 @@ function AllocDrawer({ txn, onClose }: { txn: BankTxn; onClose(): void }) {
   const sum = Object.values(amounts).reduce((a, v) => a + v, 0);
   const over = txn.amount - sum;
   const pickCustomer = (id: string) => { setCust(id); setAmounts(toMap(suggestAllocation(state, id, txn.amount).allocations)); };
-  const submit = () => {
-    const rel = run(s => confirmTxn(s, actor, txn.id, cust, toList(amounts), !known && save));
+  const submit = async () => {
+    const rel = (await act(() => bo.post<SyncItem>(`/bank-txns/${txn.id}/confirm`, { customerId: cust, allocations: toList(amounts), saveAccount: !known && save })))?.released;
     if (rel !== undefined) { toast(`Đã hạch toán ${vnd(txn.amount)} cho ${c!.short}${rel.length ? ` · giải phóng ${rel.join(', ')}` : ''}`, 'success'); onClose(); }
   };
   return (
@@ -337,15 +335,15 @@ function AllocDrawer({ txn, onClose }: { txn: BankTxn; onClose(): void }) {
 }
 
 function CashReceipts({ editable }: { editable: boolean }) {
-  const { state, run } = useStore();
-  const { actor } = useSession();
+  const { state, act } = useStore();
   const [cust, setCust] = useState('');
   const [amount, setAmount] = useState(0);
   const [amounts, setAmounts] = useState<Record<string, number>>({});
   const sum = Object.values(amounts).reduce((a, v) => a + v, 0);
   const c = cust ? byId(state.customers, cust) : undefined;
-  const submit = () => {
-    const r = run(s => createCashReceipt(s, actor, cust, amount, toList(amounts)), rc => `Đã lập và hạch toán ${rc.no} · ${vnd(rc.amount)}`);
+  const submit = async () => {
+    const r = await act(() => bo.post<{ receipt: { no: string; amount: number } }>('/cash-receipts', { customerId: cust, amount, allocations: toList(amounts) }),
+      x => `Đã lập và hạch toán ${x.receipt.no} · ${vnd(x.receipt.amount)}`);
     if (r) { setAmount(0); setAmounts({}); }
   };
   return (

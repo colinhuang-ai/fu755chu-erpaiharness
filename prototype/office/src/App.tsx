@@ -11,6 +11,29 @@ import {
 import { cliOf, transcript } from './script';
 import { Avatar, DecorItem, Desk, FloorDefs, RoomFloor, Sprite } from './sprites';
 import { DECOR } from './data';
+import { stopRun, useProposals, useRunnerBridge, useRunnerHealth, type RunnerHealth } from './runner';
+import { TaskList, ktok, usd, type ListFilter } from './tasks';
+
+// ---------- Màn hình & bộ lọc trên URL (#/tasks?status=review…) ----------
+type View = 'office' | 'tasks';
+const DEFAULT_FILTER: ListFilter = { status: 'all', dept: '', agent: '', q: '', mode: 'all' };
+function readHash(): { view: View; filter: ListFilter } {
+  const [p, q = ''] = location.hash.replace(/^#\/?/, '').split('?');
+  const sp = new URLSearchParams(q);
+  return {
+    view: p === 'tasks' ? 'tasks' : 'office',
+    filter: {
+      status: (sp.get('status') as ListFilter['status']) ?? 'all', dept: (sp.get('dept') as ListFilter['dept']) ?? '',
+      agent: sp.get('agent') ?? '', q: sp.get('q') ?? '', mode: (sp.get('mode') as ListFilter['mode']) ?? 'all',
+    },
+  };
+}
+function writeHash(view: View, f: ListFilter) {
+  const sp = new URLSearchParams();
+  if (view === 'tasks') (Object.keys(f) as (keyof ListFilter)[]).forEach(k => { if (f[k] !== DEFAULT_FILTER[k]) sp.set(k, String(f[k])); });
+  const h = `#/${view === 'tasks' ? 'tasks' : ''}${sp.size ? `?${sp}` : ''}`;
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
 
 // ---------- Kho trạng thái ----------
 function useOffice() {
@@ -35,11 +58,18 @@ function useOffice() {
 
 /** 1 giây mô phỏng = 1 phút giờ văn phòng, bắt đầu 09:20 26/11 */
 const clock = (o: Office) => fmtTime(new Date(SIM_START + o.time * 60_000).toISOString());
-const usd = (n: number) => `$${n < 1 ? n.toFixed(3) : n.toFixed(2)}`;
-const ktok = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1000)}k`);
 
 export default function App() {
   const { o, act, replace } = useOffice();
+  const health = useRunnerHealth();
+  useRunnerBridge(o, act, health.online);
+  const [nav, setNav] = useState(readHash);
+  const go = (view: View, filter = nav.filter) => { setNav({ view, filter }); writeHash(view, filter); };
+  useEffect(() => {
+    const h = () => setNav(readHash());
+    window.addEventListener('hashchange', h);
+    return () => window.removeEventListener('hashchange', h);
+  }, []);
   const [sel, setSel] = useState<string>('u-an');
   const [openTask, setOpenTask] = useState<string | null>(null);
   const [cfgFor, setCfgFor] = useState<string | null>(null);
@@ -62,9 +92,16 @@ export default function App() {
 
   return (
     <div className="app">
-      <a href="#inbox" className="skip">Tới hộp duyệt</a>
+      <button className="skip" onClick={() => document.getElementById(nav.view === 'tasks' ? 'flt-q' : 'inbox')?.focus()}>Tới nội dung chính</button>
       <header className="top">
         <div className="brand"><span className="logo" aria-hidden="true">▣</span><div><b>VibeERP Office</b><small>Agent Claude Code · bán buôn xăng dầu</small></div></div>
+        <nav className="views" aria-label="Màn hình">
+          <a href="#/" className={nav.view === 'office' ? 'on' : ''} aria-current={nav.view === 'office' ? 'page' : undefined} onClick={e => { e.preventDefault(); go('office'); }}>🏢 Văn phòng</a>
+          <a href="#/tasks" className={nav.view === 'tasks' ? 'on' : ''} aria-current={nav.view === 'tasks' ? 'page' : undefined} onClick={e => { e.preventDefault(); go('tasks'); }}>
+            📋 Danh sách việc {review.length > 0 && <span className="count">{review.length}</span>}
+          </a>
+        </nav>
+        <LiveSwitch o={o} act={act} health={health} say={say} />
         <div className="clock" aria-label="Giờ mô phỏng"><span aria-hidden="true">🕘</span> T5 26/11 <b>{clock(o)}</b></div>
         <div className="seg" role="group" aria-label="Tốc độ mô phỏng">
           {([0, 1, 2, 4] as const).map(s => (
@@ -81,6 +118,11 @@ export default function App() {
         <button className="btn ghost" aria-label="Làm mới văn phòng" title="Làm mới dữ liệu" onClick={() => { if (confirm('Làm mới văn phòng: xóa việc, cấu hình model và nhật ký hiện tại?')) replace(resetOffice()); }}>↺</button>
       </header>
 
+      {nav.view === 'tasks' ? (
+        <main className="page-tasks">
+          <TaskList o={o} act={act} live={!!o.live} filter={nav.filter} setFilter={f => go('tasks', f)} onOpen={setOpenTask} say={say} />
+        </main>
+      ) : (
       <main className="layout">
         <section className="panel floor" aria-label="Sơ đồ văn phòng">
           <div className="panel-h">
@@ -113,11 +155,30 @@ export default function App() {
           </ol>
         </section>
       </main>
+      )}
 
-      {openTask && <TaskModal o={o} id={openTask} act={act} onClose={() => setOpenTask(null)} onAgent={id => { setSel(id); setOpenTask(null); }} />}
+      {openTask && <TaskModal o={o} id={openTask} act={act} onClose={() => setOpenTask(null)} onAgent={id => { setSel(id); setOpenTask(null); go('office'); }} />}
       {cfgFor && <ConfigModal o={o} id={cfgFor} act={act} onClose={() => setCfgFor(null)} say={say} />}
       {newTask && <NewTaskModal act={act} onClose={() => setNewTask(false)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
+    </div>
+  );
+}
+
+// ---------- Công tắc chạy thật ----------
+function LiveSwitch({ o, act, health, say }: { o: Office; act(fn: (o: Office) => void): void; health: RunnerHealth; say(s: string): void }) {
+  const status = health.online ? `Runner sẵn sàng · ${health.claude ?? 'claude'} · ${health.running ?? 0}/${health.parallel ?? 3} phiên` : 'Runner chưa chạy – mở terminal: cd prototype/office && npm run runner';
+  return (
+    <div className={`live${o.live ? ' on' : ''}`} title={status}>
+      <label className="switch">
+        <input type="checkbox" checked={!!o.live} onChange={e => {
+          const on = e.target.checked;
+          act(x => { x.live = on; log(x, on ? 'Bật chạy thật: việc mới sẽ do Claude Code xử lý' : 'Tắt chạy thật: quay lại mô phỏng', 'human'); });
+          if (on && !health.online) say('Runner chưa chạy: cd prototype/office && npm run runner');
+        }} />
+        <span>⚡ Claude Code thật</span>
+      </label>
+      <span className={`rdot${health.online ? ' ok' : ''}`} aria-label={status} role="img" />
     </div>
   );
 }
@@ -268,6 +329,7 @@ function ReviewCard({ o, t, act, onOpen, onAgent }: { o: Office; t: Task; act(fn
           <button className="link title" onClick={() => onOpen(t.id)}>{t.title}</button>
           <div className="meta">{[t.ref, t.amount ? vndShort(t.amount) : null, t.rework ? `làm lại lần ${t.rework}` : null].filter(Boolean).join(' · ')}</div>
         </div>
+        {t.real && <span className="tag cc" title="Chạy bằng Claude Code thật">CC</span>}
         {t.priority === 'gấp' && <span className="tag hot">gấp</span>}
       </div>
       {a && (
@@ -276,7 +338,8 @@ function ReviewCard({ o, t, act, onOpen, onAgent }: { o: Office; t: Task; act(fn
           {m && <span className="chip" style={{ '--c': m.color } as React.CSSProperties}>{m.name}</span>}
         </button>
       )}
-      {last && <p className="say">“{last.s}”</p>}
+      {t.runError ? <p className="say err">⚠ {t.runError}</p> : last && <p className="say">“{last.s.length > 220 ? last.s.slice(0, 220) + '…' : last.s}”</p>}
+      {t.real && t.runId && <ProposalList runId={t.runId} compact />}
       {ret ? (
         <div className="ret">
           <div className="chips">{QUICK_REASONS.map(r => <button key={r} className={`chipbtn${note === r ? ' on' : ''}`} onClick={() => setNote(r)}>{r}</button>)}</div>
@@ -292,7 +355,7 @@ function ReviewCard({ o, t, act, onOpen, onAgent }: { o: Office; t: Task; act(fn
           <button className="btn ghost sm" onClick={() => setRet(true)}>↩ Trả lại</button>
           <button className="btn ghost sm" onClick={() => onOpen(t.id)}>Xem phiên</button>
           <div className="grow" />
-          <button className="btn ok sm" onClick={() => act(o => approve(o, t.id))}>✓ Duyệt</button>
+          <button className="btn ok sm" disabled={!!t.runError} title={t.runError ? 'Phiên lỗi – trả lại để agent chạy lại' : undefined} onClick={() => act(o => approve(o, t.id))}>✓ Duyệt</button>
         </div>
       )}
     </article>
@@ -371,8 +434,24 @@ function Terminal({ o, t, live, onOpen }: { o: Office; t: Task; live?: boolean; 
   );
 }
 function TermLine({ k, s }: { k: string; s: string }) {
-  const pre: Record<string, ReactNode> = { prompt: <b className="dim">&gt; </b>, tool: <b className="g">⏺ </b>, out: <span className="dim">  ⎿  </span>, say: <b>⏺ </b>, ask: <b className="y">◆ </b>, fb: <b className="r">✎ </b>, sys: <span className="dim">╭ </span> };
+  const pre: Record<string, ReactNode> = { prompt: <b className="dim">&gt; </b>, tool: <b className="g">⏺ </b>, out: <span className="dim">  ⎿  </span>, say: <b>⏺ </b>, ask: <b className="y">◆ </b>, fb: <b className="r">✎ </b>, sys: <span className="dim">╭ </span>, err: <b className="r">  ⎿  ✗ </b> };
   return <div className={`ln ${k}`}>{pre[k]}{s}</div>;
+}
+
+/** Đề xuất (thao tác ghi) agent gửi qua MCP – chưa có hiệu lực cho tới khi bạn duyệt */
+function ProposalList({ runId, compact }: { runId: string; compact?: boolean }) {
+  const rows = useProposals(runId);
+  if (!rows) return null;
+  if (!rows.length) return compact ? null : <div className="props empty sm">Agent không gửi đề xuất ghi nào trong phiên này.</div>;
+  return (
+    <div className="props">
+      <div className="props-h">📎 {rows.length} đề xuất chờ bạn duyệt</div>
+      {rows.slice(0, compact ? 2 : 20).map(p => (
+        <div key={p.id} className="prop"><code>{p.tool}</code>{p.doc ? <span className="dim"> · {p.doc}</span> : null}<div>{p.summary}</div></div>
+      ))}
+      {compact && rows.length > 2 && <div className="dim small">+{rows.length - 2} đề xuất khác</div>}
+    </div>
+  );
 }
 
 // ---------- Bảng việc ----------
@@ -463,6 +542,8 @@ function TaskModal({ o, id, act, onClose, onAgent }: { o: Office; id: string; ac
         </div>
         <div className="tm-main">
           {t.assignee ? <Terminal o={o} t={t} live={t.status === 'doing'} /> : <div className="term empty-term">Việc chưa giao cho agent nào.</div>}
+          {t.status === 'doing' && t.runId && <div className="row mt"><span className="dim">Phiên Claude Code {t.runId} đang chạy</span><div className="grow" /><button className="btn ghost sm" onClick={() => stopRun(t.runId!)}>■ Dừng phiên</button></div>}
+          {t.real && t.runId && t.status !== 'doing' && <ProposalList runId={t.runId} />}
           {t.status === 'review' && (
             <div className="decide">
               <label className="sr" htmlFor="tm-note">Góp ý</label>
@@ -470,7 +551,7 @@ function TaskModal({ o, id, act, onClose, onAgent }: { o: Office; id: string; ac
               <div className="row">
                 <button className="btn danger" disabled={!note.trim()} onClick={() => { act(o => returnTask(o, t.id, note.trim())); onClose(); }}>↩ Trả lại</button>
                 <div className="grow" />
-                <button className="btn ok" onClick={() => { act(o => approve(o, t.id)); onClose(); }}>✓ Duyệt &amp; chuyển bước tiếp</button>
+                <button className="btn ok" disabled={!!t.runError} onClick={() => { act(o => approve(o, t.id)); onClose(); }}>✓ Duyệt &amp; chuyển bước tiếp</button>
               </div>
             </div>
           )}
@@ -490,7 +571,7 @@ function ConfigModal({ o, id, act, onClose, say }: { o: Office; id: string; act(
     act(x => {
       const targets = room ? AGENTS.filter(y => y.room === a.room) : [a];
       for (const y of targets) {
-        x.config[y.id] = y.id === a.id ? c : { ...x.config[y.id], model: c.model, effort: c.effort, permission: c.permission, maxTurns: c.maxTurns };
+        x.config[y.id] = y.id === a.id ? c : { ...x.config[y.id], model: c.model, effort: c.effort, permission: c.permission, budgetUsd: c.budgetUsd };
       }
       log(x, `Cấu hình ${room ? roomById(a.room).name : a.short}: ${modelInfo(c.model).name}, effort ${c.effort}`, 'human');
     });
@@ -526,8 +607,8 @@ function ConfigModal({ o, id, act, onClose, say }: { o: Office; id: string; act(
             </select>
           </label>
           <label className="field narrow">
-            <span>Số lượt tối đa</span>
-            <input type="number" min={1} max={50} inputMode="numeric" value={c.maxTurns} onChange={e => setC({ ...c, maxTurns: Math.max(1, Number(e.target.value) || 1) })} />
+            <span>Ngân sách / việc (USD)</span>
+            <input type="number" min={0.05} max={5} step={0.05} inputMode="decimal" value={c.budgetUsd} onChange={e => setC({ ...c, budgetUsd: Math.min(5, Math.max(0.05, Number(e.target.value) || 0.05)) })} />
           </label>
         </div>
         <fieldset>
@@ -549,7 +630,7 @@ function ConfigModal({ o, id, act, onClose, say }: { o: Office; id: string; act(
           <div className="row"><span className="dim">Lệnh chạy agent (Claude Code headless)</span><div className="grow" />
             <button type="button" className="btn ghost sm" onClick={() => { navigator.clipboard?.writeText(cli).then(() => say('Đã chép lệnh'), () => say('Không chép được')); }}>Chép</button></div>
           <pre>{cli}</pre>
-          <small className="dim">Effort “{c.effort}” lưu trong cấu hình agent của runner. Mọi việc agent làm xong đều dừng ở “Chờ bạn duyệt”.</small>
+          <small className="dim">Runner chạy lệnh này trong thư mục riêng của agent, không có Bash; công cụ ghi qua MCP chỉ tạo đề xuất. Mọi việc agent làm xong đều dừng ở “Chờ bạn duyệt”.</small>
         </div>
         <div className="row foot">
           <label className="switch"><input type="checkbox" checked={room} onChange={e => setRoom(e.target.checked)} /><span>Áp dụng model cho cả {roomById(a.room).name}</span></label>

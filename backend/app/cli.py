@@ -1,4 +1,4 @@
-"""Lệnh quản trị: `flask erp seed | tick | clock`."""
+"""Lệnh quản trị: `flask erp seed | seed-channel | tick | clock`."""
 
 from datetime import datetime
 
@@ -18,8 +18,11 @@ def seed_cmd(real_clock: bool):
     from .seed import clear_all, load_seed
     from .core import clock
 
+    from .modules.dropship.seed import load_channel_seed
+
     clear_all()
     counts = load_seed()
+    load_channel_seed()
     if not real_clock:
         clock.set_clock(clock.SIM_START)
     db.session.commit()
@@ -27,12 +30,23 @@ def seed_cmd(real_clock: bool):
     click.echo(f"Đồng hồ nghiệp vụ: {clock.now().isoformat()} ({'giả lập' if clock.is_simulated() else 'giờ thật'})")
 
 
+@erp.command("seed-channel")
+def seed_channel_cmd():
+    """Nạp thêm dữ liệu mẫu kênh Sales thị trường (SPEC-BH-50) vào DB đang có – không xóa dữ liệu."""
+    from .modules.dropship.seed import load_channel_seed
+
+    load_channel_seed()
+    db.session.commit()
+    click.echo("Đã nạp dữ liệu mẫu kênh Sales thị trường (bỏ qua nếu đã có)")
+
+
 @erp.command("tick")
 def tick_cmd():
-    """Chạy tác vụ định kỳ: đổi kỳ giá (GIA-R5), báo giá hết hiệu lực (BG-R3). Gắn vào cron mỗi phút."""
+    """Chạy tác vụ định kỳ: đổi kỳ giá (GIA-R5), báo giá hết hiệu lực (BG-R3), kênh Sales thị trường. Cron mỗi phút."""
+    from .modules.dropship.services import channel_tick
     from .modules.sales.services.pricing import system_tick
 
-    msgs = system_tick()
+    msgs = system_tick() + channel_tick()
     db.session.commit()
     click.echo("\n".join(msgs) if msgs else "Không có thay đổi")
 

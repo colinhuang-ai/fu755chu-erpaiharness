@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, Gavel, MapPin, MessageSquareWarning, ScrollText, ShieldAlert } from 'lucide-react';
 import {
-  byId, closeLoss, concludeLoss, customer, fmtDateTime, locationOf, lossCalc, num4, product, resolveComplaint, userName, vnd,
+  byId, customer, fmtDateTime, locationOf, lossCalc, num4, product, userName, vnd,
   type ErpState, type LossReport,
 } from '@shared';
 import { useStore } from '../../store';
+import { bo } from '../../api';
 import { useSession } from '../../session';
 import { PageHead } from '../../ui/PageHead';
 import { Button, Callout, Card, Empty, Field, NumInput, Pill, Seg, Stat } from '../../ui/kit';
@@ -55,8 +56,8 @@ function ClaimItem({ s, l, on, onClick }: { s: ErpState; l: LossReport; on: bool
 }
 
 function ClaimDetail({ l }: { l: LossReport }) {
-  const { state, run } = useStore();
-  const { actor, can } = useSession();
+  const { state, act } = useStore();
+  const { can } = useSession();
   const g = byId(state.deliveries, l.deliveryId)!;
   const r = byId(state.releases, l.releaseId)!;
   const o = byId(state.orders, r.orderId)!;
@@ -156,7 +157,7 @@ function ClaimDetail({ l }: { l: LossReport }) {
           </dl>
           {l.cause === 'Lỗi cá nhân' && <div className="xs muted mt8">Lỗi cá nhân chuyển khấu trừ lương theo BR-NS-43.</div>}
           <div className="row mt12">
-            <Button variant="primary" icon={<CheckCircle2 size={15} />} disabled={!can('loss.handle')} onClick={() => run(s => closeLoss(s, actor, l.id), `Đã đóng ${l.no} và ghi bút toán`)}>Duyệt & đóng biên bản</Button>
+            <Button variant="primary" icon={<CheckCircle2 size={15} />} disabled={!can('loss.handle')} onClick={() => act(() => bo.post(`/loss-reports/${l.id}/close`), `Đã đóng ${l.no} và ghi bút toán`)}>Duyệt & đóng biên bản</Button>
           </div>
         </Card>
       )}
@@ -180,8 +181,7 @@ function ClaimDetail({ l }: { l: LossReport }) {
 
 /** E05 – chốt số với khách → PGN Đã xác nhận → HĐ nháp */
 function ResolveComplaint({ l, claimed }: { l: LossReport; claimed?: number }) {
-  const { run } = useStore();
-  const { actor } = useSession();
+  const { act } = useStore();
   const [qty, setQty] = useState(l.deliverL15);
   const [note, setNote] = useState('');
   return (
@@ -198,7 +198,7 @@ function ResolveComplaint({ l, claimed }: { l: LossReport; claimed?: number }) {
           <Field label="Kết luận đối chiếu" required><input className="input" value={note} onChange={e => setNote(e.target.value)} placeholder="VD: barem bồn khách sai số, thống nhất theo đồng hồ xe" /></Field>
         </div>
         <div className="row"><Button variant="primary" icon={<CheckCircle2 size={15} />} disabled={!note.trim() || qty <= 0}
-          onClick={() => run(s => resolveComplaint(s, actor, l.id, qty, note.trim()), `Đã chốt ${qty.toLocaleString('vi-VN')} L15 – PGN đã xác nhận, hóa đơn được tạo`)}>Chốt số & xác nhận PGN</Button></div>
+          onClick={() => act(() => bo.post(`/loss-reports/${l.id}/resolve-complaint`, { agreedL15: qty, conclusion: note.trim() }), `Đã chốt ${qty.toLocaleString('vi-VN')} L15 – PGN đã xác nhận, hóa đơn được tạo`)}>Chốt số & xác nhận PGN</Button></div>
       </div>
     </Card>
   );
@@ -206,8 +206,7 @@ function ResolveComplaint({ l, claimed }: { l: LossReport; claimed?: number }) {
 
 /** GN-R2 – xác định nguyên nhân hao hụt */
 function ConcludeLoss({ l }: { l: LossReport }) {
-  const { state, run } = useStore();
-  const { actor } = useSession();
+  const { state, act } = useStore();
   const r = byId(state.releases, l.releaseId)!;
   const t = r.tripId ? byId(state.trips, r.tripId) : undefined;
   const drvUser = t ? byId(state.drivers, t.driverId)?.userId : undefined;
@@ -233,7 +232,7 @@ function ConcludeLoss({ l }: { l: LossReport }) {
           </Field>
         </div>
         <div className="row"><Button variant="primary" disabled={!note.trim() || (cause === 'Lỗi cá nhân' && !fault)}
-          onClick={() => run(s => concludeLoss(s, actor, l.id, { cause, faultUserId: cause === 'Lỗi cá nhân' ? fault : undefined, conclusion: note.trim() }), 'Đã ghi nguyên nhân biên bản')}>Lưu kết luận</Button></div>
+          onClick={() => act(() => bo.post(`/loss-reports/${l.id}/conclude`, { cause, faultUserId: cause === 'Lỗi cá nhân' ? fault : undefined, conclusion: note.trim() }), 'Đã ghi nguyên nhân biên bản')}>Lưu kết luận</Button></div>
       </div>
     </Card>
   );

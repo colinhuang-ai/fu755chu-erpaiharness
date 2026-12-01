@@ -211,6 +211,10 @@ class SalesLockInputSchema(CamelSchema):
     reason = fields.String(load_default=None)
 
 
+class AutoDunningInputSchema(CamelSchema):
+    enabled = fields.Boolean(required=True)
+
+
 class InvoiceQuerySchema(ListQuerySchema):
     status = fields.List(fields.String(), load_default=None)
     customer_id = fields.String(load_default=None)

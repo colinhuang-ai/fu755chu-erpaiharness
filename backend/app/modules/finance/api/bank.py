@@ -6,7 +6,8 @@ from sqlalchemy import select
 from app.core.api import commit
 from app.core.auth import CASH_ROLES, actor, authenticated, current_user, require_roles
 from app.core.schemas import NoteSchema, ReasonSchema, envelope, wrap
-from app.core.services import get_or_404
+from app.core.clock import fmt_date, fmt_num, fmt_time
+from app.core.services import get_or_404, notify
 from app.extensions import db
 from app.modules.finance import rules as finance_rules
 from app.modules.finance.models import BankTxn, CashReceipt
@@ -96,6 +97,19 @@ def non_sales(data, txn_id):
     """Đánh dấu 'Không thuộc bán hàng' – chuyển KT ngân hàng (TT-R4)"""
     t = get_or_404(BankTxn, txn_id, "giao dịch")
     svc.mark_non_sales(actor(), t, data["note"])
+    commit()
+    return t
+
+
+@bp.post("/bank-txns/<txn_id>/ask-sales")
+@bp.response(200, BankTxnSchema)
+@require_roles(*CASH_ROLES)
+def ask_sales(txn_id):
+    """Hỏi NV kinh doanh xác định khách của giao dịch chưa rõ người nộp"""
+    t = get_or_404(BankTxn, txn_id, "giao dịch")
+    t.note = "Đã hỏi NV KD xác định khách"
+    notify(["NVKD", "TPKD"], "KT công nợ cần xác định giao dịch",
+           f"{t.from_name} · {fmt_num(t.amount)} ₫ · \"{t.content}\" ({fmt_time(t.at)} {fmt_date(t.at)})", kind="warn")
     commit()
     return t
 

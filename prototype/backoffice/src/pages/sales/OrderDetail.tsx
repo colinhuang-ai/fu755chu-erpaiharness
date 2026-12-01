@@ -5,10 +5,11 @@ import {
   Ban, ChevronRight, ClipboardCheck, FileText, Landmark, Package, Scissors, Send, Truck, Wallet, ScrollText, MapPin,
 } from 'lucide-react';
 import {
-  byId, cancelOrder, checkOrder, customer, deliveredQty, docAmount, docLiters, fmtDate, fmtDateTime, invoicedQty,
-  locationOf, num, releasedQty, shortCloseOrder, since, submitOrder, userName, vnd, type Order,
+  byId, checkOrder, customer, deliveredQty, docAmount, docLiters, fmtDate, fmtDateTime, invoicedQty,
+  locationOf, num, releasedQty, since, userName, vnd, type Order,
 } from '@shared';
 import { useStore } from '../../store';
+import { bo } from '../../api';
 import { useSession, useVisibleCustomerIds } from '../../session';
 import { PageHead } from '../../ui/PageHead';
 import { Button, Callout, Card, Empty, Field, Modal, Pill, ReasonDialog } from '../../ui/kit';
@@ -23,9 +24,9 @@ const BANK_ACC = '0071000888999';
 
 export default function OrderDetail() {
   const { id } = useParams();
-  const { state, run, tick } = useStore();
+  const { state, act, tick } = useStore();
   void tick;
-  const { actor, can } = useSession();
+  const { can } = useSession();
   const visible = useVisibleCustomerIds();
   const [dlg, setDlg] = useState<null | 'submit' | 'short' | 'cancel'>(null);
   const [showAllLog, setShowAllLog] = useState(false);
@@ -203,13 +204,13 @@ export default function OrderDetail() {
       </div>
 
       {dlg === 'submit' && <SubmitDialog order={o} onClose={() => setDlg(null)} onConfirm={() => {
-        run(s => submitOrder(s, actor, o.id), r => r.auto ? 'Đơn đã duyệt tự động, đã báo điều độ' : `Đã gửi duyệt – cấp cuối ${r.finalLevel === 'GD' ? 'Giám đốc' : 'TP kinh doanh'}`);
+        act(() => bo.post<{ check: { auto: boolean; finalLevel?: string } }>(`/orders/${o.id}/submit`), r => r.check.auto ? 'Đơn đã duyệt tự động, đã báo điều độ' : `Đã gửi duyệt – cấp cuối ${r.check.finalLevel === 'GD' ? 'Giám đốc' : 'TP kinh doanh'}`);
         setDlg(null);
       }} />}
       {dlg === 'short' && <ReasonDialog title={`Đóng thiếu ${o.no}`} sub="Phần chưa giao được đóng; phần đã giao tiếp tục xuất HĐ và thu tiền (DH-R5)."
         options={['Khách không nhận thêm', 'Hết nhu cầu', 'Thiếu hàng tại kho', 'Khác']} confirmText="Đóng thiếu"
-        onClose={() => setDlg(null)} onSubmit={reason => { run(s => shortCloseOrder(s, actor, o.id, reason), 'Đã đóng thiếu đơn'); setDlg(null); }} />}
-      {dlg === 'cancel' && <CancelDialog order={o} onClose={() => setDlg(null)} onConfirm={reason => { run(s => cancelOrder(s, actor, o.id, reason), 'Đã hủy đơn'); setDlg(null); }} />}
+        onClose={() => setDlg(null)} onSubmit={reason => { act(() => bo.post(`/orders/${o.id}/short-close`, { reason }), 'Đã đóng thiếu đơn'); setDlg(null); }} />}
+      {dlg === 'cancel' && <CancelDialog order={o} onClose={() => setDlg(null)} onConfirm={reason => { act(() => bo.post(`/orders/${o.id}/cancel`, { reason }), 'Đã hủy đơn'); setDlg(null); }} />}
     </div>
   );
 }

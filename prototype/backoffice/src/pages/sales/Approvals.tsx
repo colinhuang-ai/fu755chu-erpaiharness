@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, CheckCheck, ClipboardCheck, CornerUpLeft, Lock, UserCog, ChevronRight } from 'lucide-react';
 import {
-  approve, byId, canApprove, customer, docAmount, docLiters, fmtDate, fmtDateTime, fmtTime, num, returnApproval, since,
+  byId, canApprove, customer, docAmount, docLiters, fmtDate, fmtDateTime, fmtTime, num, since,
   userName, vnd, addDays, nowISO, type ApprovalRequest,
 } from '@shared';
 import { useStore } from '../../store';
+import { bo } from '../../api';
 import { useSession } from '../../session';
 import { PageHead } from '../../ui/PageHead';
 import { Button, Callout, Card, Empty, Field, Modal, Pill, ReasonDialog, Tabs } from '../../ui/kit';
@@ -67,8 +68,8 @@ function LevelPath({ ap }: { ap: ApprovalRequest }) {
 }
 
 function ApprovalCard({ ap }: { ap: ApprovalRequest }) {
-  const { state, run } = useStore();
-  const { user, actor } = useSession();
+  const { state, act } = useStore();
+  const { user } = useSession();
   const [dlg, setDlg] = useState<null | 'cond' | 'return'>(null);
   const c = customer(state, ap.customerId);
   const order = ap.docType === 'Đơn hàng' ? byId(state.orders, ap.docId) : undefined;
@@ -91,7 +92,7 @@ function ApprovalCard({ ap }: { ap: ApprovalRequest }) {
   const escalateNext = user.role === 'TPKD' && ap.finalLevel === 'GD';
 
   const doApprove = (opts: { note?: string; condition?: string } = {}) =>
-    run(s => approve(s, actor, ap.id, opts), r => r === 'escalated' ? `Đã chuyển Giám đốc duyệt cấp cuối – ${ap.docNo}` : `Đã duyệt ${ap.docNo}`);
+    act(() => bo.post<{ result: string }>(`/approvals/${ap.id}/approve`, opts), r => r.result === 'escalated' ? `Đã chuyển Giám đốc duyệt cấp cuối – ${ap.docNo}` : `Đã duyệt ${ap.docNo}`);
 
   return (
     <section className="card">
@@ -174,7 +175,7 @@ function ApprovalCard({ ap }: { ap: ApprovalRequest }) {
       {dlg === 'cond' && <ConditionDialog ap={ap} onClose={() => setDlg(null)} onSubmit={(condition, note) => { doApprove({ condition, note }); setDlg(null); }} />}
       {dlg === 'return' && <ReasonDialog title={`Trả lại ${ap.docNo}`} sub="Từ chối hoặc trả lại bắt buộc ghi lý do (DUY-R4)." danger confirmText="Trả lại"
         options={['Yêu cầu khách thanh toán nợ quá hạn trước', 'Giảm số lượng đơn', 'Chiết khấu / giá chưa hợp lý', 'Khác']}
-        onClose={() => setDlg(null)} onSubmit={reason => { run(s => returnApproval(s, actor, ap.id, reason), `Đã trả lại ${ap.docNo}`); setDlg(null); }} />}
+        onClose={() => setDlg(null)} onSubmit={reason => { act(() => bo.post(`/approvals/${ap.id}/return`, { reason }), `Đã trả lại ${ap.docNo}`); setDlg(null); }} />}
     </section>
   );
 }

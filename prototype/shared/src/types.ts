@@ -6,7 +6,8 @@ export type ISO = string;
 
 export type Role =
   | 'NVKD' | 'TPKD' | 'GD' | 'DIEUDO' | 'THUKHO' | 'TAIXE'
-  | 'KTBH' | 'KTCN' | 'THUQUY' | 'KTT';
+  | 'KTBH' | 'KTCN' | 'THUQUY' | 'KTT'
+  | 'QLK' | 'STT';                 // SPEC-BH-50: quản lý kênh, Sales thị trường (người ngoài)
 
 export interface User {
   id: ID;
@@ -125,9 +126,14 @@ export interface PricedLine {
   basePrice: number;
   discount: number;
   price: number;           // giá bán đã gồm thuế
+  // SPEC-BH-50 – dòng qua kênh Sales thị trường
+  commissionRate?: number; // mức hoa hồng / biên kênh đ/lít theo chính sách
+  giveaway?: number;       // Sales nhường cho khách đ/lít (nằm trong discount)
+  commissionUnit?: number; // hoa hồng đ/lít sau nhường
 }
 
 export interface Quote {
+  version?: number;               // backend: chống ghi đè khi sửa (NK-R3)
   id: ID;
   no: string;
   customerId: ID;
@@ -148,18 +154,23 @@ export interface Quote {
   note?: string;
   orderIds: ID[];
   history: HistoryEntry[];
+  channel?: 'Sales thị trường';   // SPEC-BH-50; không có = nội bộ
+  partnerId?: ID;
+  internalOwnerId?: ID;
 }
 
 // ---------- Đơn hàng ----------
 export type OrderStatus =
   | 'Nháp' | 'Chờ duyệt' | 'Bị trả lại' | 'Đã duyệt' | 'Đang thực hiện'
-  | 'Tạm giữ' | 'Đã giao đủ' | 'Đóng thiếu' | 'Hoàn tất' | 'Đã hủy';
+  | 'Tạm giữ' | 'Đã giao đủ' | 'Đóng thiếu' | 'Hoàn tất' | 'Đã hủy'
+  | 'Chờ xác minh';                // KB-R4: đơn đầu của khách qua kênh Sales thị trường
 
 export interface OrderLine extends PricedLine {
   // số lượng đã lên lệnh / đã giao / đã HĐ được tính từ chứng từ con
 }
 
 export interface Order {
+  version?: number;               // backend: chống ghi đè khi sửa (NK-R3)
   id: ID;
   no: string;
   customerId: ID;
@@ -184,12 +195,16 @@ export interface Order {
   approvalCondition?: string;
   shortCloseReason?: string;
   history: HistoryEntry[];
+  channel?: 'Sales thị trường';
+  partnerId?: ID;
+  internalOwnerId?: ID;
 }
 
 // ---------- Duyệt ----------
 export type ApproverLevel = 'TPKD' | 'GD';
 export type ViolationCode =
-  | 'DISCOUNT' | 'CREDIT' | 'OVERDUE' | 'LOCKED' | 'BELOW_COST' | 'OVER_TOLERANCE' | 'PREPAID';
+  | 'DISCOUNT' | 'CREDIT' | 'OVERDUE' | 'LOCKED' | 'BELOW_COST' | 'OVER_TOLERANCE' | 'PREPAID'
+  | 'CHANNEL_DISCOUNT';
 
 export interface Violation {
   code: ViolationCode;

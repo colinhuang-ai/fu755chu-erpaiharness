@@ -1,6 +1,6 @@
 ---
 name: vibeerp-backend
-description: Cách làm việc với backend Flask của VibeERP (backend/), code chia theo module nghiệp vụ hrm, inventory, sales, logistics, finance, system, dropship trên nền app/core. Dùng khi thêm hoặc sửa endpoint, model, bảng, migration, quy tắc nghiệp vụ, schema hay service trong backend; khi tạo module mới (vd crm, purchasing, hrm chấm công/KPI); khi không biết một thực thể hay quy tắc nằm ở module nào; hoặc khi gặp lỗi vòng import / RegistryError của marshmallow trong backend.
+description: Cách làm việc với backend Flask của VibeERP (backend/), code chia theo module nghiệp vụ hrm, inventory, sales, logistics, finance, system, dropship, assistant trên nền app/core. Dùng khi thêm hoặc sửa endpoint, model, bảng, migration, quy tắc nghiệp vụ, schema hay service trong backend; khi tạo module mới (vd crm, purchasing, hrm chấm công/KPI); khi không biết một thực thể hay quy tắc nằm ở module nào; hoặc khi gặp lỗi vòng import / RegistryError của marshmallow trong backend.
 ---
 
 # VibeERP backend: làm việc theo module
@@ -21,6 +21,7 @@ Chi tiết chạy, seed, đồng hồ giả lập: `backend/README.md`. Phân qu
 | `logistics` | Xe, LXK, chuyến, xuất kho, giao nhận, hao hụt, app tài xế | `Vehicle`, `ReleaseOrder`, `ReleaseLine`, `Trip`, `DeliveryNote`, `LossReport` | `releases`, `deliveries`, `views` |
 | `finance` | Hóa đơn, thu tiền và khớp sao kê, công nợ, bút toán | `Invoice(Line)`, `PaymentAllocation`, `BankTxn`, `CashReceipt`, `DunningLog`, `JournalEntry` | `invoices`, `payments`, `journal` |
 | `dropship` | Chưa có đặc tả, chỉ có `/ping` | (không có) | (không có) |
+| `assistant` | Trợ lý AI: chat với Claude (SSE), tool chỉ đọc theo quyền người hỏi; đăng bài fanpage Facebook | `FanpagePost` | `service.py` (gọi Claude), `tools.py`, `fanpage.py` |
 
 Một số chỗ dễ đoán sai:
 - `exposure` (dư nợ dự kiến, hạn mức) và nợ quá hạn nằm trong `finance/rules.py`, dù sales gọi nhiều nhất.
@@ -30,6 +31,10 @@ Một số chỗ dễ đoán sai:
 - Yêu cầu duyệt: `create_approval` và `close_approvals_of` ở `sales/services/approval_requests.py`; quyết định duyệt ở `sales/services/approvals.py`.
 - Bút toán `journal()` ở `finance/services/journal.py`. Thời hạn xử lý `make_sla()` ở `core/services.py`.
 - Phạm vi NV kinh doanh (`scope_by_sales_rep`, `ensure_customer_visible`) ở `sales/scope.py`.
+- Trợ lý AI: API key chỉ ở backend (`ANTHROPIC_API_KEY`). Tool của Claude nằm trong `assistant/tools.py`, phải chỉ
+  đọc và áp cùng phân quyền như endpoint tương ứng; thêm tool thì thêm vào `TOOLS`, `_RUNNERS`, `TOOL_LABELS`.
+  Ngoại lệ ghi dữ liệu duy nhất là đăng fanpage (`assistant/fanpage.py`): nháp ở một lượt chat, chỉ đăng ở lượt sau
+  (`turn_id`), để người dùng luôn xác nhận trước khi đăng.
 
 ## Khuôn một module
 
@@ -50,7 +55,7 @@ mới đăng ký.
 ## Tầng phụ thuộc và import
 
 ```
-core → hrm → inventory → sales → logistics → finance → system / dropship
+core → hrm → inventory → sales → logistics → finance → system / dropship / assistant
 ```
 
 1. **Import tuyệt đối**: `from app.core.services import ActionError`, `from app.modules.sales.models import Order`.

@@ -11,6 +11,7 @@ import {
 const ns = process.argv[process.argv.indexOf('--ns') + 1] ?? 'erp';
 const AGENT = process.env.AGENT_ID ?? 'unknown';
 const TASK = process.env.TASK_ID ?? '';
+const RUN = process.env.RUN_ID ?? '';
 const PROPOSALS = process.env.PROPOSALS_FILE ?? '';
 const s: ErpState = createSeed();
 
@@ -38,8 +39,8 @@ const obj = (props: Json, required: string[] = []) => ({ type: 'object', propert
 let pseq = 0;
 function propose(tool: string, a: Json) {
   pseq += 1;
-  const id = `P-${TASK || 'X'}-${pseq}`;
-  const rec = { id, at: new Date().toISOString(), agent: AGENT, task: TASK, tool: `${ns}.${tool}`, summary: String(a.summary ?? ''), doc: a.doc, details: a.details };
+  const id = `P-${RUN || 'X'}-${pseq}`;
+  const rec = { id, at: new Date().toISOString(), agent: AGENT, task: TASK, run: RUN, tool: `${ns}.${tool}`, summary: String(a.summary ?? ''), doc: a.doc, details: a.details };
   if (PROPOSALS) appendFileSync(PROPOSALS, JSON.stringify(rec) + '\n', 'utf8');
   return { proposal: id, status: 'Đã ghi đề xuất – CHƯA có hiệu lực, chờ người duyệt trong văn phòng agent.', summary: rec.summary };
 }

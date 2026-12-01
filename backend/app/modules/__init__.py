@@ -15,7 +15,7 @@ from importlib import import_module
 
 from flask_smorest import Api
 
-MODULES = ["system", "hrm", "inventory", "sales", "logistics", "finance", "dropship"]
+MODULES = ["system", "hrm", "inventory", "sales", "logistics", "finance", "dropship", "assistant"]
 
 
 def _optional(name: str):

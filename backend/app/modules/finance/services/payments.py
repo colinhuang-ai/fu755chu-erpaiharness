@@ -9,7 +9,7 @@ from app.core.services import ActionError, Actor, get_or_404, next_no, notify, s
 from app.extensions import db
 from app.modules.finance import rules as finance_rules
 from app.modules.finance.models import BankTxn, CashReceipt, DunningLog, ISSUED_INV, Invoice, PaymentAllocation
-from app.modules.finance.services.invoices import maybe_complete
+from app.modules.finance.services.invoices import channel_commissions, maybe_complete
 from app.modules.finance.services.journal import journal
 from app.modules.logistics.models import ReleaseOrder
 from app.modules.logistics.services.releases import HOLD, recheck_holds
@@ -41,6 +41,7 @@ def _post_allocations(allocations: list[dict], doc_no: str, account: str) -> set
         customers.add(inv.customer_id)
         journal("Thu chuyển khoản" if account == "112" else "Thu tiền mặt", f"{doc_no} → HĐ {inv.number}",
                 account, "131", al["amount"])
+        channel_commissions().on_invoice_payment(inv)  # HH-R5: thu đủ → hoa hồng Đủ điều kiện ngay
         maybe_complete(inv.order)
     return customers
 
@@ -120,6 +121,7 @@ def unallocate_txn(a: Actor, t: BankTxn, reason: str, actor_name: str) -> None:
         inv = db.session.get(Invoice, al.invoice_id)
         inv.paid -= al.amount
         journal("Hủy phân bổ", f"{t.bank_ref} → HĐ {inv.number}", "131", "112", al.amount)
+        channel_commissions().on_invoice_payment(inv)  # HH-R6
     if t.customer_id and (t.overpay or 0) > 0:
         db.session.get(Customer, t.customer_id).prepaid_balance -= t.overpay
     t.allocations = []

@@ -68,7 +68,8 @@ backend/
 │  │  ├─ sales/            # Kinh doanh: khách hàng, hợp đồng, bảng giá, báo giá, đơn, duyệt, pipeline
 │  │  ├─ logistics/        # Điều độ: xe, LXK, chuyến, xuất kho, giao nhận, hao hụt, app tài xế
 │  │  ├─ finance/          # Kế toán: hóa đơn, thu tiền / khớp sao kê, công nợ, bút toán
-│  │  └─ dropship/         # chưa có đặc tả
+│  │  ├─ dropship/         # chưa có đặc tả
+│  │  └─ assistant/        # Trợ lý AI: chat với Claude, tool chỉ đọc theo quyền
 │  ├─ seed.py · cli.py     # flask erp seed | tick | clock
 ├─ seed/seed.json          # dữ liệu mẫu xuất từ prototype
 ├─ migrations/             # Alembic
@@ -85,7 +86,7 @@ Mỗi module cùng một khuôn:
 | `schemas.py` | marshmallow: validate, serialize, sinh OpenAPI |
 | `api.py` / `api/` | Blueprint mỏng; khai báo `blueprints = [(bp, "/api/backoffice"), ...]` |
 
-Tầng phụ thuộc: `core` → `hrm` → `inventory` → `sales` → `logistics` → `finance` → `system`/`dropship`. Gọi sang
+Tầng phụ thuộc: `core` → `hrm` → `inventory` → `sales` → `logistics` → `finance` → `system`/`dropship`/`assistant`. Gọi sang
 module tầng trên (vd sales cần công nợ của finance) dùng **module object** (`from app.modules.finance import rules as
 finance_rules` rồi `finance_rules.exposure(c)`), import lazy trong hàm, hoặc tên schema dạng chuỗi
 (`fields.Nested("InvoiceSchema")`) – tránh vòng import.
@@ -112,6 +113,59 @@ flask db upgrade
 flask erp seed
 flask run --debug
 ```
+
+## Back-office dùng backend
+
+`prototype/backoffice` không còn giữ dữ liệu trong trình duyệt:
+
+- **Đọc**: `GET /api/backoffice/snapshot` trả toàn bộ dữ liệu theo cấu trúc `ErpState` của prototype
+  (`app/modules/system/snapshot.py`, chiều ngược của `load_seed`), kèm `now` (giờ nghiệp vụ) và `simulated`. FE tải
+  lại mỗi 15 giây, khi quay lại tab, và sau mỗi thao tác. `tests/test_snapshot.py` kiểm tra nạp seed rồi xuất ra
+  đúng `seed.json`.
+- **Ghi**: mọi thao tác gọi endpoint nghiệp vụ (`prototype/backoffice/src/api.ts`, `store.tsx` → `act()`); lỗi
+  409/403/422 hiện thành hộp thoại.
+- **Đồng hồ giả lập** và **đặt lại dữ liệu demo** cũng qua backend: `POST /system/clock`, `POST /system/reset-demo`
+  (chỉ khi `DEMO_RESET=1` trong `.env`).
+- Endpoint thêm cho FE: `POST /customers/{id}/auto-dunning`, `POST /bank-txns/{id}/ask-sales`; `finish-export` nhận
+  `tankId` khi thủ kho đổi bể.
+
+## Trợ lý AI (Claude)
+
+Back-office có khung chat "Trợ lý AI" (nút ở thanh trên). Trình duyệt chỉ gọi backend; backend giữ API key và gọi
+Claude qua Anthropic SDK (`app/modules/assistant/`).
+
+1. Lấy API key ở https://console.anthropic.com, điền vào `backend/.env`: `ANTHROPIC_API_KEY=sk-ant-...`
+2. Khởi động lại backend. `GET /api/backoffice/assistant/status` trả `enabled: true` là xong.
+
+| Biến | Mặc định | Ghi chú |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | (trống) | Thiếu thì `POST /assistant/chat` trả 503 `assistant_disabled` |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` | |
+| `ANTHROPIC_EFFORT` | `medium` | `low` rẻ và nhanh hơn; `high`/`xhigh` kỹ hơn |
+
+- `POST /api/backoffice/assistant/chat` nhận `{messages: [{role, content}]}` (lịch sử text, cuối là câu hỏi) và trả
+  Server-Sent Events: `text` (đoạn trả lời), `tool` (đang tra dữ liệu), `done`, `error`.
+- Claude tra dữ liệu qua tool **chỉ đọc** trong `assistant/tools.py` (`search_orders`, `get_order`,
+  `get_customer_credit`, `list_pending_approvals`, `get_pipeline`), áp cùng phân quyền mục 14 với người hỏi
+  (`X-User-Id`). Thêm tool: khai báo schema trong `TOOLS`, viết hàm, thêm vào `_RUNNERS` và `TOOL_LABELS`.
+- Bật sẵn prompt caching và model dự phòng phía server (`server-side-fallback`) khi model chính quá tải.
+- Test dùng client giả (`tests/test_assistant.py`), không tốn tiền gọi API.
+
+### Đăng bài fanpage Facebook
+
+Nói với trợ lý kiểu *"Đăng bài này lên fanpage: https://vuongquocdau.com/..."*. Trợ lý đọc bài
+(`read_web_article`), soạn nội dung và lưu nháp `FB-YYMM-NNNNN` (`draft_fanpage_post`, bảng `fanpage_posts`), cho
+xem trước rồi hỏi. Người dùng trả lời đồng ý thì mới đăng (`publish_fanpage_post` → Graph API
+`POST /{page-id}/feed` với `message` + `link`). Server chặn đăng bản nháp trong cùng lượt chat đã tạo ra nó, nên
+luôn có một bước người dùng xác nhận. Code: `app/modules/assistant/fanpage.py`.
+
+| Biến | Mặc định | Ghi chú |
+|---|---|---|
+| `FACEBOOK_PAGE_ID` | (trống) | Id fanpage |
+| `FACEBOOK_PAGE_ACCESS_TOKEN` | (trống) | Page access token (nên dùng token dài hạn), quyền `pages_manage_posts`, `pages_read_engagement` |
+| `FACEBOOK_GRAPH_VERSION` | `v23.0` | |
+| `FANPAGE_SOURCE_DOMAINS` | `vuongquocdau.com` | Chỉ đọc / đăng link thuộc các tên miền này (kể cả tên miền con) |
+| `FANPAGE_ROLES` | `GD,TPKD` | Vai trò được soạn và đăng bài |
 
 ## Dữ liệu mẫu và đồng hồ giả lập
 

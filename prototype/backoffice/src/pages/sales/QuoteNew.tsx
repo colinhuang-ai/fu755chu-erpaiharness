@@ -3,10 +3,11 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Save, Send, UserPlus } from 'lucide-react';
 import {
-  addDays, byId, checkQuote, customer as getCustomer, discountFor, fmtDateTime, newQuote, nowISO, submitQuote, upcomingPeriod,
+  addDays, byId, checkQuote, customer as getCustomer, discountFor, fmtDateTime, nowISO, upcomingPeriod,
   type Quote, type Region,
 } from '@shared';
 import { useStore } from '../../store';
+import { bo } from '../../api';
 import { useSession, useVisibleCustomerIds } from '../../session';
 import { PageHead } from '../../ui/PageHead';
 import { Button, Callout, Card, Empty, Field, Pill } from '../../ui/kit';
@@ -21,7 +22,7 @@ function defaultValidUntil(nextFrom?: string) {
 }
 
 export default function QuoteNew() {
-  const { state, run } = useStore();
+  const { state, act } = useStore();
   const { actor, user, can } = useSession();
   const nav = useNavigate();
   const loc = useLocation() as { state?: { editQuoteId?: string; customerId?: string } };
@@ -67,17 +68,18 @@ export default function QuoteNew() {
   if (!can('sales.edit')) return <div className="content"><PageHead scr="SCR-02" title="Tạo báo giá" /><Empty title="Vai trò hiện tại không được tạo báo giá" /></div>;
   if (editing && editing.status !== 'Nháp') return <div className="content"><PageHead scr="SCR-02" title={`Sửa ${editing.no}`} /><Empty title="Chỉ sửa được báo giá Nháp" /></div>;
 
-  const save = (submit: boolean) => {
+  const save = async (submit: boolean) => {
     if (!draft) return;
     const data = {
       customerId: draft.customerId, salesRepId, validUntil, receiveMode, locationId: draft.locationId, warehouseId, paymentTerm,
       lines: pricedLines, note: note || undefined,
     };
-    const r = run(s => {
-      let q: Quote;
-      if (editing) { q = byId(s.quotes, editing.id)!; Object.assign(q, data); q.history.push({ at: nowISO(), by: actor.id, to: 'Nháp', from: 'Nháp', note: 'Sửa báo giá' }); }
-      else q = newQuote(s, actor, data);
-      const res = submit ? submitQuote(s, actor, q.id) : undefined;
+    const body = { ...data, lines: pricedLines.map(l => ({ productId: l.productId, qty: l.qty, discount: l.discount })) };
+    const r = await act(async () => {
+      const q = editing
+        ? await bo.patch<{ id: string; no: string }>(`/quotes/${editing.id}`, { ...body, customerId: undefined, version: editing.version })
+        : await bo.post<{ id: string; no: string }>('/quotes', body);
+      const res = submit ? (await bo.post<{ check: { auto: boolean; finalLevel?: string } }>(`/quotes/${q.id}/submit`)).check : undefined;
       return { id: q.id, no: q.no, auto: res?.auto, level: res?.finalLevel };
     }, x => !submit ? `Đã lưu nháp ${x.no}` : x.auto ? `${x.no} đã duyệt – có thể gửi khách` : `${x.no} đã gửi ${x.level === 'GD' ? 'Giám đốc' : 'TP KD'} duyệt`);
     if (r) nav(`/quotes/${r.id}`);

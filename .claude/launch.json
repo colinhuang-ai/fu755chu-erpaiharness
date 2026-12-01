@@ -4,21 +4,75 @@
     {
       "name": "driver",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "prototype/driver", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "prototype/driver",
+        "run",
+        "dev"
+      ],
       "port": 5180
     },
     {
       "name": "backoffice",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "prototype/backoffice", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "prototype/backoffice",
+        "run",
+        "dev"
+      ],
       "port": 5181
+    },
+    {
+      "name": "dropship",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "prototype/dropship",
+        "run",
+        "dev"
+      ],
+      "port": 5183,
+      "url": "http://localhost:5183"
     },
     {
       "name": "office",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "prototype/office", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "prototype/office",
+        "run",
+        "dev"
+      ],
       "port": 5182,
       "url": "http://localhost:5182"
+    },
+    {
+      "name": "office-runner",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "prototype/office",
+        "run",
+        "runner"
+      ],
+      "port": 5190,
+      "autoPort": false
+    },
+    {
+      "name": "ai-agent",
+      "runtimeExecutable": "ai-agent/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "streamlit",
+        "run",
+        "ai-agent/app.py",
+        "--server.headless",
+        "true",
+        "--server.port",
+        "8501"
+      ],
+      "port": 8501
     }
   ]
 }

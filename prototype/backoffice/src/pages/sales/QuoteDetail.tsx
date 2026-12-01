@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Copy, FileCheck2, Lock, Mail, MessageCircle, Pencil, Send, ThumbsDown, ThumbsUp, X, Clock } from 'lucide-react';
 import {
-  byId, cancelQuote, copyQuote, customer as getCustomer, docAmount, duration, fmtDate, fmtDateTime, locationOf, minutesBetween, nowISO,
-  product, quoteRejected, quoteWon, sendQuote, submitQuote, upcomingPeriod, userName, vnd, type Quote,
+  byId, customer as getCustomer, docAmount, duration, fmtDate, fmtDateTime, locationOf, minutesBetween, nowISO,
+  product, upcomingPeriod, userName, vnd, type Quote,
 } from '@shared';
 import { useStore, useTick } from '../../store';
+import { bo } from '../../api';
 import { useSession } from '../../session';
 import { PageHead } from '../../ui/PageHead';
 import { Button, Callout, Card, ConfirmDialog, Empty, Pill, ReasonDialog } from '../../ui/kit';
@@ -15,12 +16,13 @@ import { quoteHolder } from './_a/common';
 import './_a/sales-a.css';
 
 const ACTIVE = ['Nháp', 'Chờ duyệt', 'Đã duyệt', 'Đã gửi', 'Đã chốt'];
+const REJECT = ['Giá cao', 'Đã mua nơi khác', 'Chưa có nhu cầu', 'Khác'];
 
 export default function QuoteDetail() {
   const { id } = useParams();
-  const { state, run } = useStore();
+  const { state, act } = useStore();
   useTick();
-  const { actor, can } = useSession();
+  const { can } = useSession();
   const nav = useNavigate();
   const [dialog, setDialog] = useState<'reject' | 'cancel' | 'send' | null>(null);
   const q = byId(state.quotes, id);
@@ -36,20 +38,28 @@ export default function QuoteDetail() {
   const canPdf = ['Đã duyệt', 'Đã gửi', 'Đã chốt'].includes(q.status);
   const total = docAmount(q.lines);
 
-  const won = () => {
-    const o = run(s => quoteWon(s, actor, q.id), o => `Đã tạo đơn nháp ${o.no} từ ${q.no}`);
+  const won = async () => {
+    const o = await act(() => bo.post<{ id: string; no: string }>(`/quotes/${q.id}/won`), o => `Đã tạo đơn nháp ${o.no} từ ${q.no}`);
     if (o) nav(`/orders/${o.id}`);
   };
-  const copy = () => {
-    const nq = run(s => copyQuote(s, actor, q.id), x => `Đã tạo ${x.no} với giá kỳ hiện hành`);
+  const copy = async () => {
+    const nq = await act(() => bo.post<{ id: string; no: string }>(`/quotes/${q.id}/copy`), x => `Đã tạo ${x.no} với giá kỳ hiện hành`);
     if (nq) nav(`/quotes/${nq.id}`);
+  };
+  const submit = () => act(() => bo.post<{ check: { auto: boolean; finalLevel?: string } }>(`/quotes/${q.id}/submit`),
+    r => r.check.auto ? 'Báo giá đã duyệt – có thể gửi khách' : `Đã gửi ${r.check.finalLevel === 'GD' ? 'Giám đốc' : 'TP KD'} duyệt`);
+  const reject = async (text: string) => {
+    // ReasonDialog trả "Giá cao – ghi chú" hoặc chỉ ghi chú khi chọn "Khác"; backend nhận reason (4 lựa chọn) + note.
+    const opt = REJECT.find(o => text === o || text.startsWith(`${o} – `));
+    const body = opt ? { reason: opt, note: text.slice(opt.length + 3) || undefined } : { reason: 'Khác', note: text };
+    if (await act(() => bo.post(`/quotes/${q.id}/reject`, body), 'Đã ghi nhận khách từ chối') !== undefined) setDialog(null);
   };
 
   const actions = edit && (
     <>
       {q.status === 'Nháp' && <>
         <Button icon={<Pencil size={15} />} onClick={() => nav('/quotes/new', { state: { editQuoteId: q.id } })}>Sửa</Button>
-        <Button variant="primary" icon={<FileCheck2 size={15} />} onClick={() => run(s => submitQuote(s, actor, q.id), r => r.auto ? 'Báo giá đã duyệt – có thể gửi khách' : `Đã gửi ${r.finalLevel === 'GD' ? 'Giám đốc' : 'TP KD'} duyệt`)}>Hoàn tất / Gửi duyệt</Button>
+        <Button variant="primary" icon={<FileCheck2 size={15} />} onClick={submit}>Hoàn tất / Gửi duyệt</Button>
       </>}
       {q.status === 'Đã duyệt' && <Button variant="primary" icon={<Send size={15} />} onClick={() => setDialog('send')}>Gửi khách</Button>}
       {q.status === 'Đã gửi' && <>
@@ -134,13 +144,13 @@ export default function QuoteDetail() {
         </div>
       </div>
 
-      {dialog === 'reject' && <ReasonDialog title="Khách từ chối báo giá" sub="Bắt buộc chọn lý do để báo cáo tỷ lệ chốt (BG-R6)" options={['Giá cao', 'Đã mua nơi khác', 'Chưa có nhu cầu', 'Khác']} danger confirmText="Ghi nhận từ chối"
-        onClose={() => setDialog(null)} onSubmit={r => { if (run(s => { quoteRejected(s, actor, q.id, r); return true; }, 'Đã ghi nhận khách từ chối')) setDialog(null); }} />}
+      {dialog === 'reject' && <ReasonDialog title="Khách từ chối báo giá" sub="Bắt buộc chọn lý do để báo cáo tỷ lệ chốt (BG-R6)" options={REJECT} danger confirmText="Ghi nhận từ chối"
+        onClose={() => setDialog(null)} onSubmit={reject} />}
       {dialog === 'cancel' && <ConfirmDialog title={`Hủy ${q.no}?`} danger confirmText="Hủy báo giá" onClose={() => setDialog(null)}
-        onConfirm={() => { run(s => cancelQuote(s, actor, q.id), 'Đã hủy báo giá'); setDialog(null); }}>
+        onConfirm={() => { act(() => bo.post(`/quotes/${q.id}/cancel`), 'Đã hủy báo giá'); setDialog(null); }}>
         <p>Báo giá chưa gửi khách sẽ chuyển <Pill status="Đã hủy" size="sm" />. Số báo giá không được dùng lại.</p>
       </ConfirmDialog>}
-      {dialog === 'send' && <SendDialog q={q} onClose={() => setDialog(null)} onSend={via => { run(s => sendQuote(s, actor, q.id, via), `Đã gửi ${q.no} qua ${via}`); setDialog(null); }} />}
+      {dialog === 'send' && <SendDialog q={q} onClose={() => setDialog(null)} onSend={via => { act(() => bo.post(`/quotes/${q.id}/send`, { via }), `Đã gửi ${q.no} qua ${via}`); setDialog(null); }} />}
     </div>
   );
 }

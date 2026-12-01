@@ -14,7 +14,7 @@ from app.modules.finance import rules as finance_rules
 from app.modules.finance.services.journal import journal
 from app.modules.hrm.models import Driver
 from app.modules.inventory import rules as inventory_rules
-from app.modules.inventory.models import Warehouse
+from app.modules.inventory.models import Warehouse, WarehouseTank
 from app.modules.logistics import rules as logistics_rules
 from app.modules.logistics.models import DeliveryNote, ReleaseLine, ReleaseOrder, Trip, Vehicle
 from app.modules.sales import rules as sales_rules
@@ -361,6 +361,13 @@ def finish_export(a: Actor, r: ReleaseOrder, readings_in: list[dict], valve_seal
     for x in readings_in:
         if x["product_id"] not in products:
             raise ActionError(f"Ngăn {x['no']}: mặt hàng {x['product_id']} không có trong lệnh")
+        if x.get("tank_id"):  # thủ kho đổi bể xuất
+            tank = db.session.get(WarehouseTank, x["tank_id"])
+            if tank is None or tank.warehouse_id != r.warehouse_id or tank.product_id != x["product_id"]:
+                raise ActionError(f"Ngăn {x['no']}: bể {x['tank_id']} không thuộc kho xuất hoặc không chứa mặt hàng này")
+            for l in r.lines:
+                if l.product_id == x["product_id"]:
+                    l.tank_id = tank.id
         calc = inventory_rules.reading_with_l15(x["product_id"], x["liters"], x["temp_c"], x["density15"])
         meter_start = x.get("meter_start") or 0
         readings.append({

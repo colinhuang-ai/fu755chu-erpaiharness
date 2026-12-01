@@ -1,54 +1,40 @@
-// Store dùng chung cho app: giữ ErpState, lưu localStorage, đồng bộ giữa các tab (cùng origin),
-// chạy lệnh nghiệp vụ qua `run()` – lỗi chặn (ActionError) hiện thành hộp thoại.
+// Store của back-office: dữ liệu lấy từ backend (GET /api/backoffice/snapshot, cấu trúc ErpState), mọi thao tác ghi
+// gọi endpoint nghiệp vụ qua `act()` rồi tải lại snapshot. Lỗi chặn (409 action_blocked) hiện thành hộp thoại.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  ActionError, createSeed, SEED_VERSION, systemTick, reloadClock, resetClock, CLOCK_STORAGE_KEY, type ErpState,
-} from '@shared';
-
-export const STATE_KEY = `vibeerp-state-v${SEED_VERSION}`;
+import { syncClock, type ErpState } from '@shared';
+import { ApiFail, api, bo } from './api';
 
 export interface ToastMsg { id: number; text: string; kind: 'info' | 'success' | 'warn' | 'danger' }
 export interface BlockMsg { title: string; details: string[] }
 
+type Snapshot = ErpState & { now: string; simulated: boolean };
+
 interface StoreValue {
   state: ErpState;
-  /** Clone state → chạy fn → lưu. Trả về kết quả, hoặc undefined nếu bị chặn. */
-  run<T>(fn: (draft: ErpState) => T, okMsg?: string | ((r: T) => string | undefined)): T | undefined;
-  reset(): void;
+  /** Gọi API ghi → tải lại snapshot. Trả kết quả, hoặc undefined nếu bị chặn / lỗi (đã hiện hộp thoại). */
+  act<T>(fn: () => Promise<T>, okMsg?: string | ((r: T) => string | undefined)): Promise<T | undefined>;
+  refresh(): Promise<void>;
+  reset(): Promise<void>;
   toast(text: string, kind?: ToastMsg['kind']): void;
   toasts: ToastMsg[];
   block: BlockMsg | null;
   clearBlock(): void;
   tick: number;
+  busy: boolean;
 }
 
 const Ctx = createContext<StoreValue | null>(null);
-
-function load(): ErpState {
-  try {
-    const raw = localStorage.getItem(STATE_KEY);
-    if (raw) {
-      const s = JSON.parse(raw) as ErpState;
-      if (s.version === SEED_VERSION) return s;
-    }
-  } catch { /* dữ liệu hỏng → tạo lại */ }
-  const s = createSeed();
-  save(s);
-  return s;
-}
-function save(s: ErpState) {
-  try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch { /* đầy bộ nhớ – bỏ qua */ }
-}
-
+const POLL_MS = 15_000;
 let toastSeq = 0;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ErpState>(load);
-  const stateRef = useRef(state);
-  stateRef.current = state;
+  const [state, setState] = useState<ErpState | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMsg[]>([]);
   const [block, setBlock] = useState<BlockMsg | null>(null);
   const [tick, setTick] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const seq = useRef(0);
 
   const toast = useCallback((text: string, kind: ToastMsg['kind'] = 'success') => {
     const id = ++toastSeq;
@@ -56,57 +42,77 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 4200);
   }, []);
 
-  const commit = useCallback((next: ErpState) => { stateRef.current = next; setState(next); save(next); }, []);
-
-  const run = useCallback(<T,>(fn: (draft: ErpState) => T, okMsg?: string | ((r: T) => string | undefined)) => {
-    const draft = structuredClone(stateRef.current);
+  const refresh = useCallback(async () => {
+    const my = ++seq.current;
     try {
-      const r = fn(draft);
-      commit(draft);
+      const snap = await bo.get<Snapshot>('/snapshot');
+      if (my !== seq.current) return; // đã có lần tải mới hơn
+      syncClock(snap.now);
+      setState(snap);
+      setLoadError(null);
+      setTick(t => t + 1);
+    } catch (e) {
+      if (my === seq.current) setLoadError((e as Error).message);
+    }
+  }, []);
+
+  const showError = useCallback((e: unknown) => {
+    if (e instanceof ApiFail) setBlock({ title: e.message, details: e.details });
+    else { console.error(e); setBlock({ title: 'Lỗi không mong muốn', details: [String(e)] }); }
+  }, []);
+
+  const act = useCallback(async <T,>(fn: () => Promise<T>, okMsg?: string | ((r: T) => string | undefined)) => {
+    setBusy(true);
+    try {
+      const r = await fn();
+      await refresh();
       const msg = typeof okMsg === 'function' ? okMsg(r) : okMsg;
       if (msg) toast(msg, 'success');
       return r;
     } catch (e) {
-      if (e instanceof ActionError) setBlock({ title: e.message, details: e.details });
-      else { console.error(e); setBlock({ title: 'Lỗi không mong muốn', details: [String(e)] }); }
+      showError(e);
+      await refresh(); // một phần thao tác có thể đã ghi (vd phát hành hàng loạt)
       return undefined;
+    } finally {
+      setBusy(false);
     }
-  }, [commit, toast]);
+  }, [refresh, showError, toast]);
 
-  const reset = useCallback(() => {
-    resetClock();
-    const s = createSeed();
-    commit(s);
-    toast('Đã đặt lại dữ liệu demo', 'info');
-  }, [commit, toast]);
+  const reset = useCallback(async () => {
+    await act(() => bo.post('/system/reset-demo'), 'Đã đặt lại dữ liệu demo');
+  }, [act]);
 
-  // đồng bộ giữa các tab cùng origin
+  // Lần đầu + định kỳ: chạy tác vụ hệ thống (GIA-R5 / BG-R3) rồi tải lại – thấy cả thay đổi từ app tài xế / người khác.
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STATE_KEY && e.newValue) {
-        try { const s = JSON.parse(e.newValue) as ErpState; stateRef.current = s; setState(s); } catch { /* bỏ qua */ }
-      }
-      if (e.key === CLOCK_STORAGE_KEY) { reloadClock(); setTick(t => t + 1); }
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    refresh();
+    const h = setInterval(async () => {
+      const r = await api<{ messages: string[] }>('POST', '/backoffice/system/tick').catch(() => null);
+      r?.messages?.forEach(m => toast(m, 'warn'));
+      refresh();
+    }, POLL_MS);
+    const onFocus = () => refresh();
+    window.addEventListener('focus', onFocus);
+    return () => { clearInterval(h); window.removeEventListener('focus', onFocus); };
+  }, [refresh, toast]);
+
+  // Đồng hồ trên màn hình chạy theo giây giữa hai lần tải.
+  useEffect(() => {
+    const h = setInterval(() => setTick(t => t + 1), 30_000);
+    return () => clearInterval(h);
   }, []);
 
-  // nhịp hệ thống: cập nhật đồng hồ, chạy GIA-R5 / BG-R3
-  useEffect(() => {
-    const runTick = () => {
-      setTick(t => t + 1);
-      const draft = structuredClone(stateRef.current);
-      const msg = systemTick(draft);
-      if (msg) { commit(draft); toast(msg, 'warn'); }
-    };
-    runTick();
-    const h = setInterval(runTick, 15_000);
-    return () => clearInterval(h);
-  }, [commit, toast]);
+  if (!state) {
+    return (
+      <div className="boot">
+        {loadError
+          ? <><b>Không tải được dữ liệu từ backend</b><span>{loadError}</span><button type="button" className="btn" onClick={refresh}>Thử lại</button></>
+          : <span>Đang tải dữ liệu từ backend…</span>}
+      </div>
+    );
+  }
 
   return (
-    <Ctx.Provider value={{ state, run, reset, toast, toasts, block, clearBlock: () => setBlock(null), tick }}>
+    <Ctx.Provider value={{ state, act, refresh, reset, toast, toasts, block, clearBlock: () => setBlock(null), tick, busy }}>
       {children}
     </Ctx.Provider>
   );

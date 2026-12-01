@@ -34,12 +34,21 @@ const TONE: Record<string, Tone> = {
   'Đã hủy nháp': 'red', 'Bị thay thế': 'red', 'Trả lại': 'red',
   'Tạm giữ': 'violet', 'Tạm giữ – công nợ': 'violet', 'Đóng thiếu': 'violet', 'Đã điều chỉnh': 'violet',
   'Không thuộc bán hàng': 'gray',
+  // SPEC-BH-50 – kênh Sales thị trường
+  'Đã đăng ký': 'gray', 'Chờ xét duyệt': 'amber', 'Bổ sung hồ sơ': 'amber', 'Chờ ký hợp đồng': 'amber',
+  'Hoạt động': 'green', 'Tạm ngưng': 'violet', 'Chấm dứt': 'red', 'Từ chối': 'red',
+  'Bảo vệ – chờ đơn đầu': 'blue', 'Bảo vệ – đã có đơn': 'green', 'Hết bảo vệ': 'gray', 'Bị chặn trùng': 'red',
+  'Tranh chấp': 'violet', 'Chờ xác minh': 'amber',
+  'Chờ khách trả': 'gray', 'Đủ điều kiện': 'blue', 'Trong bảng kỳ': 'blue', 'Đã chi': 'green',
+  'Không đủ điều kiện': 'red', 'Chờ Sales xác nhận': 'amber', 'Có khiếu nại': 'violet', 'Chuyển kỳ sau': 'gray',
+  'Hiệu lực': 'green', 'Hết hạn': 'gray',
 };
 export const toneOf = (status: string): Tone => TONE[status] ?? 'gray';
 
 export const ROLE_LABEL: Record<Role, string> = {
   NVKD: 'NV kinh doanh', TPKD: 'TP kinh doanh', GD: 'Giám đốc', DIEUDO: 'Điều độ', THUKHO: 'Thủ kho',
   TAIXE: 'Tài xế', KTBH: 'KT bán hàng', KTCN: 'KT công nợ', THUQUY: 'Thủ quỹ', KTT: 'Kế toán trưởng',
+  QLK: 'Quản lý kênh', STT: 'Sales thị trường',
 };
 
 // ---------------- Tra cứu ----------------

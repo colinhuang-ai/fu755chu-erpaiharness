@@ -75,7 +75,7 @@ function mcpConfig(r: Run) {
   return {
     mcpServers: Object.fromEntries(servers.map(ns => [ns, {
       command: process.execPath, args: [TSX, MCP, '--ns', ns],
-      env: { AGENT_ID: r.req.agentId, TASK_ID: r.req.task.id, PROPOSALS_FILE: PROPOSALS },
+      env: { AGENT_ID: r.req.agentId, TASK_ID: r.req.task.id, RUN_ID: r.id, PROPOSALS_FILE: PROPOSALS },
     }])),
   };
 }
@@ -201,9 +201,9 @@ createServer(async (req, res) => {
       }
     }
     if (req.method === 'GET' && path === '/api/proposals') {
-      const task = url.searchParams.get('task');
+      const run = url.searchParams.get('run');
       const rows = existsSync(PROPOSALS) ? readFileSync(PROPOSALS, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
-      return json(res, 200, rows.filter((p: { task: string }) => !task || p.task === task));
+      return json(res, 200, rows.filter((p: { run: string }) => !run || p.run === run));
     }
     json(res, 404, { error: 'Không có đường dẫn này' });
   } catch (e) {

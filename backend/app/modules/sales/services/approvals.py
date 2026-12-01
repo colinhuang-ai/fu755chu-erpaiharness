@@ -39,12 +39,12 @@ def approve(a: Actor, ap: ApprovalRequest, note: str | None = None, condition: s
         if condition:
             o.approval_condition = condition
         set_status(o, "Đã duyệt", a.id, text)
-        notify([o.sales_rep_id], "Đơn đã được duyệt", f"{o.no} · {c.short}", f"/orders/{o.id}", "success")
+        notify([o.sales_rep_id, o.created_by], "Đơn đã được duyệt", f"{o.no} · {c.short}", f"/orders/{o.id}", "success")
         notify(["DIEUDO"], "Đơn đã duyệt – cần lên lệnh", f"{o.no} · {c.short} · giao {o.delivery_window}", "/dispatch")
     elif ap.doc_type == "Báo giá":
         q = db.session.get(Quote, ap.doc_id)
         set_status(q, "Đã duyệt", a.id, text)
-        notify([q.sales_rep_id], "Báo giá đã được duyệt", q.no, f"/quotes/{q.id}", "success")
+        notify([q.sales_rep_id, q.created_by], "Báo giá đã được duyệt", q.no, f"/quotes/{q.id}", "success")
     else:
         r = db.session.get(ReleaseOrder, ap.doc_id)
         release_hold(r, a.id, f"Duyệt ngoại lệ{': ' + text if text else ''}")
@@ -66,11 +66,11 @@ def return_approval(a: Actor, ap: ApprovalRequest, reason: str) -> None:
     if ap.doc_type == "Đơn hàng":
         o = db.session.get(Order, ap.doc_id)
         set_status(o, "Bị trả lại", a.id, reason)
-        notify([o.sales_rep_id], "Đơn bị trả lại", f"{o.no}: {reason}", f"/orders/{o.id}", "danger")
+        notify([o.sales_rep_id, o.created_by], "Đơn bị trả lại", f"{o.no}: {reason}", f"/orders/{o.id}", "danger")
     elif ap.doc_type == "Báo giá":
         q = db.session.get(Quote, ap.doc_id)
         set_status(q, "Nháp", a.id, f"Trả lại: {reason}")
-        notify([q.sales_rep_id], "Báo giá bị trả lại", f"{q.no}: {reason}", f"/quotes/{q.id}", "danger")
+        notify([q.sales_rep_id, q.created_by], "Báo giá bị trả lại", f"{q.no}: {reason}", f"/quotes/{q.id}", "danger")
     else:
         r = db.session.get(ReleaseOrder, ap.doc_id)
         log(r, r.status, a.id, f"Không duyệt ngoại lệ: {reason}")

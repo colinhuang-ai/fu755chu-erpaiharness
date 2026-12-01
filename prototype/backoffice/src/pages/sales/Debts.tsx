@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, BellRing, Lock, LockOpen, MessageSquarePlus, Phone, Plus, Search, Wallet } from 'lucide-react';
 import {
-  addDays, byId, calendarDays, customer, docAmount, exposure, fmtDate, fmtDateTime, invBalance, isOverdue, logDunning,
-  openInvoices, overdueDays, overdueInvoices, setSalesLock, userName, vnd, vndShort, nowISO, type Customer, type Invoice,
+  addDays, byId, calendarDays, docAmount, exposure, fmtDate, fmtDateTime, invBalance, isOverdue,
+  openInvoices, overdueDays, overdueInvoices, userName, vnd, vndShort, nowISO, type Customer, type Invoice,
 } from '@shared';
+import { bo } from '../../api';
 import { useStore } from '../../store';
 import { useSession, useVisibleCustomerIds } from '../../session';
 import { PageHead } from '../../ui/PageHead';
@@ -132,9 +133,9 @@ function nextReminder(i: Invoice) {
 }
 
 function DebtDetail({ id }: { id: string }) {
-  const { state, run, tick } = useStore();
+  const { state, act, tick } = useStore();
   void tick;
-  const { actor, can, user } = useSession();
+  const { can, user } = useSession();
   const visible = useVisibleCustomerIds();
   const [dlg, setDlg] = useState<null | 'dun' | 'lock'>(null);
   const c = byId(state.customers, id);
@@ -221,7 +222,7 @@ function DebtDetail({ id }: { id: string }) {
               <div className="row between">
                 <span className="small">Nhắc tự động qua Zalo / SMS / email</span>
                 {canToggleAuto
-                  ? <label className="check small"><input type="checkbox" checked={c.autoDunning} onChange={() => run(s => { const x = customer(s, c.id); x.autoDunning = !x.autoDunning; }, c.autoDunning ? 'Đã tắt nhắc nợ tự động cho khách' : 'Đã bật nhắc nợ tự động')} />{c.autoDunning ? 'Đang bật' : 'Đang tắt'}</label>
+                  ? <label className="check small"><input type="checkbox" checked={c.autoDunning} onChange={() => act(() => bo.post(`/customers/${c.id}/auto-dunning`, { enabled: !c.autoDunning }), c.autoDunning ? 'Đã tắt nhắc nợ tự động cho khách' : 'Đã bật nhắc nợ tự động')} />{c.autoDunning ? 'Đang bật' : 'Đang tắt'}</label>
                   : <Pill tone={c.autoDunning ? 'green' : 'gray'} size="sm">{c.autoDunning ? 'Đang bật' : 'Đã tắt'}</Pill>}
               </div>
               <div className="xs muted">Lịch: trước hạn 3 ngày · đúng hạn · sau hạn 1, 7, 15 ngày <span className="rule">Q13</span></div>
@@ -261,12 +262,12 @@ function DebtDetail({ id }: { id: string }) {
       </div>
 
       {dlg === 'dun' && <DunningDialog customer={c} invoices={inv} onClose={() => setDlg(null)}
-        onSubmit={data => { if (run(s => { logDunning(s, actor, c.id, data); return true; }, 'Đã ghi kết quả nhắc nợ')) setDlg(null); }} />}
+        onSubmit={async data => { if (await act(() => bo.post(`/debts/${c.id}/dunning`, data), 'Đã ghi kết quả nhắc nợ') !== undefined) setDlg(null); }} />}
       {dlg === 'lock' && (c.salesLock
         ? <ReasonDialog title={`Mở khóa bán – ${c.short}`} sub="Các lệnh đang tạm giữ sẽ được kiểm tra lại (HM-R5)." label="Lý do mở khóa" confirmText="Mở khóa"
-          onClose={() => setDlg(null)} onSubmit={reason => { run(s => setSalesLock(s, actor, c.id, false, reason), `Đã mở khóa bán ${c.short}`); setDlg(null); }} />
+          onClose={() => setDlg(null)} onSubmit={reason => { act(() => bo.post(`/customers/${c.id}/sales-lock`, { lock: false, reason }), `Đã mở khóa bán ${c.short}`); setDlg(null); }} />
         : <ReasonDialog title={`Khóa bán – ${c.short}`} sub="Đơn mới sẽ phải Giám đốc duyệt; lệnh chưa xuất chuyển Tạm giữ – công nợ." label="Lý do khóa bán" confirmText="Khóa bán" danger
-          onClose={() => setDlg(null)} onSubmit={reason => { run(s => setSalesLock(s, actor, c.id, true, reason), `Đã khóa bán ${c.short}`); setDlg(null); }} />)}
+          onClose={() => setDlg(null)} onSubmit={reason => { act(() => bo.post(`/customers/${c.id}/sales-lock`, { lock: true, reason }), `Đã khóa bán ${c.short}`); setDlg(null); }} />)}
     </div>
   );
 }

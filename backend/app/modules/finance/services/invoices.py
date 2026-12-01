@@ -17,6 +17,13 @@ from app.modules.logistics.models import DeliveryNote
 from app.modules.sales.models import Customer, Order
 
 
+def channel_commissions():
+    """Kênh Sales thị trường (SPEC-BH-50 mục 8) – module dropship ở tầng trên, import lazy."""
+    from app.modules.dropship.services import commissions
+
+    return commissions
+
+
 def draft_invoice(g: DeliveryNote) -> Invoice:
     """HD-R1: HĐ nháp tự sinh khi PGN Đã xác nhận; 1 PGN = 1 HĐ. SL-R5: số lượng theo cơ sở tính tiền."""
     r = g.release
@@ -59,6 +66,7 @@ def issue_invoice(a: Actor, inv: Invoice) -> None:
     else:
         journal("Hóa đơn Đã cấp mã", inv.number, "131", "511; 33311", inv.total)
     set_status(inv, "Đã gửi khách", "system", "Gửi PDF + XML qua email/Zalo")
+    channel_commissions().on_invoice_issued(inv)  # hoa hồng Chờ khách trả / điều chỉnh (HH-R4)
     maybe_complete(inv.order)
 
 

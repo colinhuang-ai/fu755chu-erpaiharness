@@ -23,6 +23,8 @@ export function advanceClock(minutes: number) { anchor = { real: Date.now(), sim
 /** Đặt đồng hồ đến một thời điểm cụ thể (chỉ tiến, không lùi) */
 export function setClockTo(iso: string) { const t = new Date(iso).getTime(); if (t > now().getTime()) { anchor = { real: Date.now(), sim: t }; saveAnchor(); } }
 export function resetClock() { anchor = { real: Date.now(), sim: SIM_START }; saveAnchor(); }
+/** Theo giờ nghiệp vụ của backend (GET snapshot trả `now`) – đi cả hai chiều, không lưu localStorage */
+export function syncClock(serverNowIso: string) { anchor = { real: Date.now(), sim: new Date(serverNowIso).getTime() }; }
 /** Đọc lại đồng hồ khi tab khác thay đổi */
 export function reloadClock() { anchor = loadAnchor(); }
 export const CLOCK_STORAGE_KEY = CLOCK_KEY;

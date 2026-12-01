@@ -53,10 +53,12 @@ def new_order_from_quote(a: Actor, q: Quote, c: Customer, lines: list[tuple]) ->
         delivery_window="08:00–11:00", receive_mode=q.receive_mode, location_id=q.location_id,
         suggested_warehouse_id=q.warehouse_id, payment_term=q.payment_term, pricing_basis=c.pricing_basis,
         billing_basis=c.billing_basis, status="Nháp",
+        channel=q.channel, partner_id=q.partner_id, internal_owner_id=q.internal_owner_id,
     )
     o.lines = [
         OrderLine(id=new_id("ol"), position=i, product_id=l.product_id, qty=qty, period_code=l.period_code,
-                  base_price=l.base_price, discount=l.discount, price=l.price)
+                  base_price=l.base_price, discount=l.discount, price=l.price, commission_rate=l.commission_rate,
+                  giveaway=l.giveaway, commission_unit=l.commission_unit, policy_code=l.policy_code)
         for i, (l, qty) in enumerate(lines)
     ]
     db.session.add(o)
@@ -127,13 +129,19 @@ def update_order(a: Actor, o: Order, data: dict) -> dict | None:
     return None
 
 
-def submit_order(a: Actor, o: Order) -> dict:
-    """DH-R1, DH-R2, DH-R9."""
-    if o.status not in EDITABLE:
+def submit_order(a: Actor, o: Order, allowed: tuple = EDITABLE) -> dict:
+    """DH-R1, DH-R2, DH-R9. Đơn kênh Sales thị trường của khách mới: Chờ xác minh trước (SPEC-BH-50 KB-R4)."""
+    if o.status not in allowed:
         raise ActionError("Chỉ gửi được đơn Nháp hoặc Bị trả lại")
     c = db.session.get(Customer, o.customer_id)
     if c.is_prospect:
         raise ActionError("Khách tiềm năng chưa hoàn thiện hồ sơ – chưa tạo đơn được")
+    if o.channel and allowed == EDITABLE:
+        from app.modules.dropship.services import selling as channel_selling
+
+        if channel_selling.hold_for_verification(a, o):
+            return {"auto": False, "violations": [], "final_level": None, "escalated_self": False,
+                    "exposure": None, "overdue": [], "verification": True}
     r = sales_rules.check_order(o, a.role)
     if r["auto"]:
         note = ("Khách trả trước – không xét hạn mức. Đã gửi đề nghị thanh toán" if c.prepaid
@@ -166,12 +174,14 @@ def cancel_order(a: Actor, o: Order, reason: str) -> None:
     """DH-R6: chỉ hủy khi chưa có LXK từ Đang xuất trở đi; LXK chưa xuất bị hủy theo."""
     from app.modules.logistics.services.releases import cancel_release
 
-    if o.status not in ("Nháp", "Chờ duyệt", "Bị trả lại", "Đã duyệt", "Đang thực hiện", "Tạm giữ"):
+    if o.status not in ("Nháp", "Chờ xác minh", "Chờ duyệt", "Bị trả lại", "Đã duyệt", "Đang thực hiện", "Tạm giữ"):
         raise ActionError(f"Đơn đang {o.status}, không hủy được")
     if not reason:
         raise ActionError("Bắt buộc ghi lý do hủy")
-    if o.status in ("Đã duyệt", "Đang thực hiện", "Tạm giữ") and a.role not in ("TPKD", "GD"):
-        raise ActionError("Đơn đã duyệt: cần TP KD hủy (hoặc đồng ý hủy)")
+    approvers = ("TPKD", "GD", "QLK") if o.channel else ("TPKD", "GD")  # KB-R7: đơn kênh cần quản lý kênh đồng ý
+    if o.status in ("Đã duyệt", "Đang thực hiện", "Tạm giữ") and a.role not in approvers:
+        raise ActionError("Đơn đã duyệt: cần quản lý kênh hủy (hoặc đồng ý hủy)" if o.channel
+                          else "Đơn đã duyệt: cần TP KD hủy (hoặc đồng ý hủy)")
     if any(r.status in ("Đang xuất", "Đã xuất kho", "Đang giao", "Đã giao") for r in o.releases):
         raise ActionError("Đơn đã có lệnh từ Đang xuất trở đi, không hủy được (DH-R6)")
     for r in list(o.releases):

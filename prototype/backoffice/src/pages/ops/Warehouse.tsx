@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, Droplets, QrCode, ScanLine, ShieldCheck, Truck, UserCheck } from 'lucide-react';
 import {
-  byId, customer, finishExport, fmtDateTime, fmtTime, isSameDay, locationOf, nowISO, num4, product, readingFor, startExport,
-  submitDelivery, PARAMS, type ErpState, type ReleaseOrder,
+  byId, customer, fmtDateTime, fmtTime, isSameDay, locationOf, nowISO, num4, product, readingFor,
+  PARAMS, type ErpState, type ReleaseOrder,
 } from '@shared';
+import { bo } from '../../api';
 import { useStore } from '../../store';
 import { useSession } from '../../session';
 import { PageHead } from '../../ui/PageHead';
@@ -138,8 +139,8 @@ function ReleaseDetail({ r }: { r: ReleaseOrder }) {
 
 /** Tài xế đến kho: quét QR lệnh trên app tài xế, đối chiếu đúng xe đúng tài xế */
 function VerifyTrip({ r }: { r: ReleaseOrder }) {
-  const { state, run } = useStore();
-  const { actor, can } = useSession();
+  const { state, act } = useStore();
+  const { can } = useSession();
   const t = byId(state.trips, r.tripId)!;
   const v = byId(state.vehicles, t.vehicleId)!;
   const d = byId(state.drivers, t.driverId)!;
@@ -152,7 +153,7 @@ function VerifyTrip({ r }: { r: ReleaseOrder }) {
         <label className="check"><input type="checkbox" checked={okDrv} onChange={e => setOkDrv(e.target.checked)} />Tài xế khớp lệnh: <b>{d.name}</b> ({d.code}) – đã quét QR trên app</label>
         <div className="row mt8">
           <Button variant="primary" icon={<Droplets size={15} />} disabled={!can('warehouse.export') || !okVeh || !okDrv}
-            onClick={() => run(s => startExport(s, actor, r.id), `${r.no} chuyển Đang xuất`)}>Bắt đầu xuất</Button>
+            onClick={() => act(() => bo.post(`/releases/${r.id}/start-export`), `${r.no} chuyển Đang xuất`)}>Bắt đầu xuất</Button>
           <span className="xs muted">Sai xe hoặc sai tài xế thì không xuất, báo điều độ.</span>
         </div>
       </div>
@@ -162,8 +163,8 @@ function VerifyTrip({ r }: { r: ReleaseOrder }) {
 
 /** LX-R10: khách tự chở – kiểm tra phương tiện, giấy tờ người nhận */
 function PickupCheck({ r }: { r: ReleaseOrder }) {
-  const { run } = useStore();
-  const { actor, can } = useSession();
+  const { act } = useStore();
+  const { can } = useSession();
   const [cv, setCv] = useState(r.customerVehicle!);
   const [chk, setChk] = useState<boolean[]>([false, false, false, false, false]);
   const items = ['Biển số xe khớp giấy giới thiệu', 'CCCD tài xế khớp thông tin', 'Giấy phép vận chuyển hàng nguy hiểm còn hạn', 'Xe có bình chữa cháy, tiếp địa, biển cảnh báo', 'Bồn xe sạch, không lẫn mặt hàng khác'];
@@ -183,7 +184,7 @@ function PickupCheck({ r }: { r: ReleaseOrder }) {
       </div>
       <div className="row mt12">
         <Button variant="primary" icon={<Droplets size={15} />} disabled={!can('warehouse.export') || !filled || chk.some(x => !x)}
-          onClick={() => run(s => { const x = byId(s.releases, r.id)!; x.customerVehicle = cv; startExport(s, actor, r.id); }, `${r.no} chuyển Đang xuất`)}>Lưu & bắt đầu xuất</Button>
+          onClick={() => act(async () => { await bo.patch(`/releases/${r.id}/customer-vehicle`, cv); await bo.post(`/releases/${r.id}/start-export`); }, `${r.no} chuyển Đang xuất`)}>Lưu & bắt đầu xuất</Button>
       </div>
     </Card>
   );
@@ -192,8 +193,8 @@ function PickupCheck({ r }: { r: ReleaseOrder }) {
 interface Row { no: number; productId: string; planned: number; lineId: string; tankId: string; meterStart: number; meterEnd: number; temp: number; density: number; seal: string }
 
 function ExportForm({ r }: { r: ReleaseOrder }) {
-  const { state, run } = useStore();
-  const { actor, user, can } = useSession();
+  const { state, act } = useStore();
+  const { user, can } = useSession();
   const w = byId(state.warehouses, r.warehouseId)!;
   const t = r.tripId ? byId(state.trips, r.tripId) : undefined;
   const d = t ? byId(state.drivers, t.driverId) : undefined;
@@ -224,11 +225,14 @@ function ExportForm({ r }: { r: ReleaseOrder }) {
   const receiverName = d?.name ?? r.customerVehicle?.driver ?? 'Tài xế';
   const ready = can('warehouse.export') && sealsOk && (!anyOff || reason.trim()) && sigKeeper && sigDriver;
 
-  const submit = () => run(s => {
-    const x = byId(s.releases, r.id)!;
-    for (const row of rows) { const l = x.lines.find(y => y.id === row.lineId); if (l && row.tankId) l.tankId = row.tankId; }
-    return finishExport(s, actor, r.id, readings, valve, anyOff ? reason.trim() : undefined);
-  }, g => `Đã xuất kho ${r.no} · trừ tồn, ghi bút toán, tạo ${g.no}`);
+  // Backend tự tính VCF/L15 (LX-R8) nên chỉ gửi số đo; bể đổi thì gửi kèm tankId.
+  const submit = () => act(() => bo.post<{ delivery: { no: string } }>(`/releases/${r.id}/finish-export`, {
+    readings: readings.map((x, i) => ({
+      no: x.no, productId: x.productId, meterStart: x.meterStart, meterEnd: x.meterEnd, liters: x.liters, tempC: x.tempC,
+      density15: x.density15, seal: x.seal, tankId: rows[i].tankId || undefined,
+    })),
+    valveSeal: valve || undefined, reasonIfOff: anyOff ? reason.trim() : undefined,
+  }), res => `Đã xuất kho ${r.no} · trừ tồn, ghi bút toán, tạo ${res.delivery.no}`);
 
   return (
     <Card title="Nhập số liệu thực xuất" icon={<Droplets size={16} />} actions={<span className="rule">LX-R7 · SL-R3</span>}>
@@ -327,22 +331,22 @@ function ExportedSummary({ r }: { r: ReleaseOrder }) {
 
 /** GN-R8: khách nhận tại kho – số giao = số thực xuất, người nhận ký tại kho */
 function SignAtWarehouse({ r }: { r: ReleaseOrder }) {
-  const { state, run } = useStore();
-  const { actor, can } = useSession();
+  const { state, act } = useStore();
+  const { can } = useSession();
   const [name, setName] = useState(r.customerVehicle?.driver ?? '');
   const [title, setTitle] = useState('Tài xế bên mua');
   const [phone, setPhone] = useState('');
   const [signed, setSigned] = useState(false);
   const g = state.deliveries.find(x => x.releaseId === r.id)!;
-  const submit = () => run(s => {
-    const x = byId(s.releases, r.id)!;
-    const rd = x.readings ?? [];
-    return submitDelivery(s, actor, g.id, {
-      arrivedAt: nowISO(), gps: { distanceM: 0, flagged: false },
+  // Nhận tại kho: backend lấy số thực xuất làm số giao (GN-R8) nên không gửi readings.
+  const submit = () => act(async () => {
+    const rd = r.readings ?? [];
+    await bo.post(`/warehouse/deliveries/${g.id}/submit`, {
+      arrivedAt: nowISO(), gps: { distanceM: 0 },
       seals: rd.map(y => ({ no: y.no, expected: y.seal, actual: y.seal, intact: true, photo: true })),
-      readings: rd.map(y => ({ no: y.no, productId: y.productId, liters: y.liters, tempC: y.tempC, density15: y.density15, vcf: y.vcf, l15: y.l15, method: 'Đồng hồ xe', customerTank: x.customerVehicle?.plate ?? '' })),
       receiver: { name, title, phone, signed: true }, opinion: 'Đồng ý', photos: ['pgn-ky-tai-kho.jpg'],
-    }, false);
+    });
+    return g;
   }, x => `${x.no} đã xác nhận · hóa đơn ${customer(state, r.customerId).autoInvoice ? 'đã phát hành tự động' : 'nháp chờ KT bán hàng'}`);
   return (
     <Card title={`Khách ký phiếu giao nhận tại kho · ${g.no}`} icon={<UserCheck size={16} />} actions={<span className="rule">GN-R8</span>}>

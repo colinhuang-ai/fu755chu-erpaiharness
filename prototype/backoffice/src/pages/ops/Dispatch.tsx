@@ -5,10 +5,11 @@ import {
   AlertTriangle, CalendarClock, Container, GripVertical, Lock, OctagonX, Plus, Send, Sparkles, Split, Trash2, Truck, UserRound, X,
 } from 'lucide-react';
 import {
-  assignTrip, at, availableStock, byId, calendarDays, cancelRelease, createRelease, customer, driverIssues, fmtDate, fmtTime,
+  at, availableStock, byId, calendarDays, customer, driverIssues, fmtDate, fmtTime,
   isSameDay, locationOf, nowISO, product, releasedQty, releaseSla, suggestCompartments, validateAssignment, vehicleIssues, weekday,
   type ErpState, type Order, type ReleaseOrder, type Trip,
 } from '@shared';
+import { bo } from '../../api';
 import { useStore } from '../../store';
 import { useSession } from '../../session';
 import { Button, Callout, Field, Modal, NumInput, Pill, ReasonDialog } from '../../ui/kit';
@@ -25,9 +26,9 @@ function remainingLines(s: ErpState, o: Order) {
 const sumComp = (c: CompMap, lineId: string) => (c[lineId] ?? []).reduce((a, x) => a + x.qty, 0);
 
 export default function Dispatch() {
-  const { state, run, tick } = useStore();
+  const { state, act, tick } = useStore();
   void tick;
-  const { actor, can } = useSession();
+  const { can } = useSession();
   const canAct = can('dispatch');
 
   const [vehId, setVehId] = useState('v6');
@@ -91,9 +92,9 @@ export default function Dispatch() {
     } catch { return null; }
   }, [state, planRels, vehId, effDriverId, comp, attachTrip]);
 
-  const doAssign = () => {
+  const doAssign = async () => {
     const d = byId(state.drivers, effDriverId);
-    const t = run(s => assignTrip(s, actor, { releaseIds: planRels.map(r => r.id), vehicleId: vehId, driverId: effDriverId, assistant: assistant || undefined, compartments: comp, tripId: attachTrip?.id }),
+    const t = await act(() => bo.post<Trip>('/trips', { releaseIds: planRels.map(r => r.id), vehicleId: vehId, driverId: effDriverId, assistant: assistant || undefined, compartments: comp, tripId: attachTrip?.id }),
       t => `Đã gán ${t.no} · ${vehicle.plate} · ${d?.name}. Tài xế nhận thông báo đẩy.`);
     if (t) { setPlanIds([]); setComp({}); setAttach(false); }
   };
@@ -280,7 +281,7 @@ export default function Dispatch() {
         <ReasonDialog title={`Hủy ${cancelR.no}`} sub="Trả lại tồn đã giữ; báo tài xế và NV kinh doanh (LX-R9)" danger confirmText="Hủy lệnh"
           options={['Khách dời ngày giao', 'Xe hỏng / thiếu xe', 'Sai kho xuất', 'Khác']}
           onClose={() => setCancelR(null)}
-          onSubmit={reason => { run(s => cancelRelease(s, actor, cancelR.id, reason), `Đã hủy ${cancelR.no}`); removeFromPlan(cancelR); setCancelR(null); }} />
+          onSubmit={reason => { act(() => bo.post(`/releases/${cancelR.id}/cancel`, { reason }), `Đã hủy ${cancelR.no}`); removeFromPlan(cancelR); setCancelR(null); }} />
       )}
     </div>
   );
@@ -434,8 +435,7 @@ function DriverRoster({ s }: { s: ErpState }) {
 
 /** Lập LXK – chọn kho, giờ xuất, số lượng; tách được sang nhiều kho (BR-BH-13, AC-07) */
 function CreateReleaseDialog({ order, onClose, onDone }: { order: Order; onClose(): void; onDone(): void }) {
-  const { state, run } = useStore();
-  const { actor } = useSession();
+  const { state, act } = useStore();
   const c = customer(state, order.customerId);
   const loc = locationOf(state, order.customerId, order.locationId);
   const rem = remainingLines(state, order);
@@ -466,12 +466,13 @@ function CreateReleaseDialog({ order, onClose, onDone }: { order: Order; onClose
   const totals = rem.map(x => ({ ...x, planned: state.warehouses.reduce((a, w) => a + (qty[w.id][x.line.id] ?? 0), 0) }));
   const anyQty = state.warehouses.some(w => rem.some(x => qty[w.id][x.line.id] > 0));
 
-  const submit = () => {
-    const made = run(s => {
+  const submit = async () => {
+    // Mỗi kho một lệnh (BR-BH-13): gọi lần lượt; lệnh nào lỗi thì dừng, lệnh đã lập vẫn giữ.
+    const made = await act(async () => {
       const out: ReleaseOrder[] = [];
-      for (const w of s.warehouses) {
+      for (const w of state.warehouses) {
         const lines = rem.map(x => ({ orderLineId: x.line.id, qty: qty[w.id][x.line.id] ?? 0 })).filter(l => l.qty > 0);
-        if (lines.length) out.push(createRelease(s, actor, order.id, { warehouseId: w.id, plannedOut: at(dayOff, time[w.id]), lines }));
+        if (lines.length) out.push(await bo.post<ReleaseOrder>(`/orders/${order.id}/releases`, { warehouseId: w.id, plannedOut: at(dayOff, time[w.id]), lines }));
       }
       return out;
     }, out => `Đã lập ${out.map(r => r.no).join(' + ')}${out.some(r => r.status !== 'Mới') ? ' · có lệnh bị tạm giữ công nợ' : ''}`);
